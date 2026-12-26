@@ -161,6 +161,24 @@ textarea.essay{width:100%;min-height:340px;line-height:1.9;font-size:17px;resize
 .err-missing-tag{color:var(--warn);font-weight:900;font-size:13.5px;margin-left:6px}
 .err-pick{margin-top:14px;background:var(--paper2);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
 .err-pick .hint{margin:8px 0 0}
+.review{border:1.5px solid var(--line);border-radius:14px;background:var(--paper2);margin-top:16px}
+.review>summary{
+  min-height:48px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;
+  padding:12px 16px;cursor:pointer;font-weight:900;font-size:16.5px;list-style:none;border-radius:14px;
+}
+.review>summary::-webkit-details-marker{display:none}
+.review>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.review>summary .review-hint{font-weight:500;font-size:13.5px;color:var(--muted)}
+.review>summary .review-toggle{margin-left:auto;font-size:13.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.review>summary .review-toggle::after{content:"展開 ▾"}
+.review[open]>summary .review-toggle::after{content:"收合 ▴"}
+.review-body{padding:2px 16px 16px;border-top:1.5px dashed var(--line)}
+.review-scope{margin:12px 0 4px;color:var(--muted);font-size:14px}
+.review-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 22px}
+.review-cols h3{margin:14px 0 6px;font-size:16px;color:var(--accent)}
+.review-cols ul{margin:0;padding-left:20px}
+.review-cols li{margin:5px 0;font-size:15px;line-height:1.6}
+@media (max-width:760px){.review-cols{grid-template-columns:1fr}}
 #printArea{display:none}
 @media (max-width:640px){
   .grid{grid-template-columns:repeat(5,1fr)}
@@ -752,6 +770,166 @@ function render(){
     timerInt=setInterval(tickTimer,1000); tickTimer();
   }
 }
+/* ===== 考前重點複習（不強制） =====
+   依 v1 實際出題範圍逐科整理：只涵蓋本卷有考的單元，未考單元不列入，
+   內容為觀念、規則與易錯點，不含題目與答案。之後出新版考題時，須同步更新此複習內容對齊新版範圍；
+   非 v1 版本不顯示，避免範圍對不上。展開／收合不寫入任何紀錄，作答中查看計時照常進行。 */
+const REVIEW_V1 = {
+"國文":{book:"翰林版國文",core:[
+  "字音字形：形近字、同音字靠字義分辨；破音字依詞義與詞性判讀讀音。",
+  "詞語與成語：先拆字面義，再看引申義與褒貶、適用對象。",
+  "修辭判別：譬喻（本體、喻詞、喻體）、擬人（把物當人寫）、借代（以相關事物代替本體）、排比、設問與反問。",
+  "文言文閱讀：以《論語》為主，掌握常見實詞、虛詞與待人處世的主旨。",
+  "現代文閱讀：抓主旨、段落關係與人物心理轉折，留意轉折詞前後的重點。",
+  "語法與文學常識：分辨主語、動作與修飾成分；典籍與作者、時代的對應。"],
+ rules:[
+  "書名號《》用於書籍名稱，篇名、章名用〈〉；引號用於引語或特別指稱。",
+  "成語判讀三步：字面義 → 引申義 → 放回語境看褒貶與對象是否合適。",
+  "文言實詞先看上下文推義，虛詞「之、而、焉、矣」依位置判斷功能；留意通假字與古今異義。",
+  "閱讀理解先看題目問什麼，再回原文找依據；選項若偷換主詞或擴大範圍，多半不正確。"],
+ traps:[
+  "成語望文生義：字面看似負面或正面的成語，實際意思常與直覺相反，要查證引申義。",
+  "破音字只記一個讀音，換了詞義讀音就不同。",
+  "修辭只認關鍵字：有「像」不一定是譬喻，要確認本體與喻體是不同事物。",
+  "文言逐字硬譯，忽略通假與古今詞義差別。"]},
+"英文":{book:"康軒版英文",core:[
+  "字彙：校園、家庭、日常活動、地點與職業等生活主題單字。",
+  "be 動詞與代名詞：主詞與 be 動詞的搭配、所有格與受格的用法。",
+  "現在簡單式：表示習慣與事實，第三人稱單數動詞變化是重點。",
+  "問句與答句：疑問詞選擇、Yes/No 問句的簡答人稱對應。",
+  "介系詞與生活對話：時間、地點介系詞與常見應答句型。",
+  "閱讀理解：先看問題，再回短文找關鍵句，注意同義替換。"],
+ rules:[
+  "be 動詞：I am／he、she、it is／you、we、they are；There is＋單數名詞，There are＋複數名詞。",
+  "現在簡單式：第三人稱單數動詞加 -s／-es（子音＋y 改 ies）；否定用 doesn't＋原形動詞，其餘人稱用 don't。",
+  "代名詞：所有格（my、your、his、her）後接名詞；受格（me、him、her、them）放在動詞或介系詞後面。",
+  "介系詞：at＋時刻、on＋星期與日期、in＋月份、年份與上午／下午；地點固定搭配如 on the wall。",
+  "問數量：How many＋可數複數名詞，How much＋不可數名詞；問地點用 Where、問時間用 When、問人物用 Who。"],
+ traps:[
+  "第三人稱單數忘記加 -s，或用了 doesn't 後動詞又加 -s。",
+  "Do you…? 的簡答人稱沒對應：Yes, I do.／No, I don't.，不要答 Yes, I am.",
+  "所有格與受格混用：名詞前用 my，動詞後用 me。",
+  "閱讀選項與原文用字相同卻意思被偷換，要核對整句而非只認單字。"]},
+"數學":{book:"翰林版數學",core:[
+  "數線與絕對值：正負數位置、絕對值的意義與兩點距離。",
+  "整數與分數四則運算：符號規則、通分、倒數與運算順序。",
+  "指數律與科學記號：同底數冪運算、大數小數的科學記號表示。",
+  "代數式與化簡：同類項合併、代入求值。",
+  "一元一次方程式：等量公理、移項與應用題列式。",
+  "直角座標與二元一次方程式：象限判讀、方程式解的意義。"],
+ rules:[
+  "絕對值 |a| 表示 a 與原點的距離，|a| ≥ 0；數線上兩點距離＝|a－b|。",
+  "運算順序：括號 → 指數 → 乘除 → 加減；除以分數等於乘以它的倒數。",
+  "指數律：aᵐ × aⁿ＝aᵐ⁺ⁿ，aᵐ ÷ aⁿ＝aᵐ⁻ⁿ，(aᵐ)ⁿ＝aᵐⁿ。",
+  "科學記號寫成 a×10ⁿ，其中 1 ≤ |a| < 10；小數點移動方向決定指數正負。",
+  "解方程式：移項要變號，等號兩邊同加、同減、同乘、同除（除數不為 0）等式仍成立。",
+  "座標先寫 x 再寫 y；象限符號依序為（＋,＋）、（－,＋）、（－,－）、（＋,－）。"],
+ traps:[
+  "(－4)² 與 －4² 不同：前者是 (－4)×(－4)，後者是 －(4×4)。",
+  "分數加減只加分子、忘記通分；分數除法忘記乘倒數。",
+  "科學記號的 a 超出 1 ≤ |a| < 10，或指數正負弄反。",
+  "應用題設未知數後忘記寫單位、解完未代回檢驗是否合乎題意。",
+  "座標 x、y 寫反，象限跟著判錯。"]},
+"生物":{book:"康軒版自然（生物）",core:[
+  "科學方法：操縱變因、控制變因、應變變因的分辨與實驗設計。",
+  "顯微鏡：總放大倍率、光線調整與觀察操作。",
+  "細胞構造與功能：細胞核、粒線體、葉綠體、細胞壁、液胞、細胞膜各司其職。",
+  "物質進出細胞：擴散作用與滲透作用的方向與條件。",
+  "酵素與代謝：酵素的專一性與受溫度、酸鹼度影響。",
+  "光合作用與呼吸作用：原料、產物與能量變化互為對照。",
+  "植物運輸：木質部、韌皮部與氣孔、蒸散作用。",
+  "人體消化與吸收：各消化器官與酵素分工、小腸吸收。"],
+ rules:[
+  "總放大倍率＝目鏡倍率 × 物鏡倍率；影像太暗調大光圈或調整反光鏡。",
+  "光合作用：二氧化碳＋水 —光能→ 葡萄糖＋氧氣；呼吸作用：葡萄糖＋氧氣 → 二氧化碳＋水＋能量。",
+  "擴散由濃度高往濃度低、不耗能；水經滲透往濃度較高的一側移動。",
+  "酵素多為蛋白質，加速反應且本身不被消耗；有最適溫度與酸鹼度，溫度過高會變性失去活性。",
+  "木質部由下往上運輸水分與礦物質，韌皮部運輸光合作用製造的養分。"],
+ traps:[
+  "植物與動物細胞構造混淆：細胞壁、葉綠體為植物細胞特有，液胞植物較大。",
+  "木質部與韌皮部的運輸物質與方向弄反。",
+  "膽汁是乳化脂肪、幫助消化，本身不含消化酵素，不要寫成「分解脂肪」。",
+  "白天植物光合與呼吸同時進行，不是只做光合作用。",
+  "變因判讀：刻意改變的是操縱變因、測量的是應變變因、保持相同的是控制變因。"]},
+"歷史":{book:"康軒版社會（歷史）",core:[
+  "史前文化：舊石器、新石器、金屬器時代的分期與代表遺址、生活方式。",
+  "原住民族：族群分布、文化特色，以及清代文獻的分類觀點。",
+  "荷西與鄭氏時期：荷蘭、西班牙的據點與貿易，明鄭的屯田與治理。",
+  "清領前期治理：渡臺禁令、行政區劃與治臺政策的變化。",
+  "清領社會與經濟：漢人移民、械鬥、郊商與農產品貿易。",
+  "開港通商：開港原因、港口與進出口商品、對臺灣經濟的影響。",
+  "國際競逐與清末建設：列強覬覦、牡丹社事件後的積極治臺與近代化建設。"],
+ rules:[
+  "時間軸排序：史前 → 原住民族 → 荷西 → 明鄭 → 清領前期 → 開港通商 → 清末建設，先排順序再答題。",
+  "每一時期看四件事：誰統治、重要政策、經濟活動、對原住民與漢人的影響。",
+  "事件與地圖位置對應：南北據點、開港港口的地理位置常一起考。",
+  "政策判讀看目的：限制或鼓勵渡臺、屯田、開港，背後都有統治與經濟考量。"],
+ traps:[
+  "荷蘭與西班牙的據點南北弄反，兩國先後關係也要分清。",
+  "明鄭屯田與清領渡臺禁令等不同時期政策互相混淆。",
+  "開港前後的貿易商品與主要港口變化，不要用開港前的狀況回答開港後。",
+  "清末建設的人物與項目對應錯誤；「平埔／高山」是清代文獻依漢化程度的分類，不是族群自稱。"]},
+"地理":{book:"康軒版社會（地理）",core:[
+  "地圖判讀：圖名、比例尺、圖例、方位與等高線判讀。",
+  "經緯度與位置：經緯線意義、半球判讀與臺灣的絕對位置。",
+  "臺灣地形：山地、丘陵、盆地、平原的分布與成因概略。",
+  "海岸與島嶼：海岸類型、離島位置與特色。",
+  "天氣與氣候：季風、颱風、氣溫雨量分布與氣候圖判讀。",
+  "水文：河川特徵與地形、雨量分布的關係。"],
+ rules:[
+  "比例尺換算：實際距離＝圖上距離 × 比例尺分母；比例尺越大，涵蓋範圍越小、內容越詳細。",
+  "緯度分南北半球、經度分東西半球；臺灣位於北緯、東經，座標寫法先緯度後經度（或依題目格式）。",
+  "等高線越密坡度越陡，越疏越緩；等高線呈同心圓且數值向內增加為山峰。",
+  "氣候圖判讀：先看最高溫月份與雨量集中的季節，再判斷季風與氣候類型。"],
+ traps:[
+  "經度與緯度寫反，或東西經、南北緯符號弄錯。",
+  "比例尺大小與範圍關係顛倒：分母越大，比例尺越小。",
+  "季風迎風面判讀：東北季風與西南季風的多雨地區不同，要看山脈走向與季節。",
+  "臺灣河川短、流急、流量季節變化大，成因要連結地形陡峭與雨季集中，不要只背結論。"]},
+"公民":{book:"康軒版社會（公民）",core:[
+  "自我認識與人際關係：自我反思、同儕認同、同理心與溝通。",
+  "家庭：家庭功能（生育養育、情感支持、社會化）與多元家庭型態。",
+  "校園生活：衝突處理、霸凌的定義與防治、班會的民主參與。",
+  "社區參與：社區發展協會、志工、公聽會等參與管道。",
+  "文化與多元：尊重文化差異、性別平等、多元文化保存。",
+  "社會規範與公民德性：道德、禮俗、宗教、法律的分辨，媒體識讀與公共參與。"],
+ rules:[
+  "社會規範判別看強制力來源：法律由國家制定、違反受處罰；道德靠良知與輿論；禮俗靠習慣；宗教靠信仰戒律。",
+  "家庭型態看成員組成：核心家庭、折衷家庭、單親家庭、隔代教養家庭。",
+  "公民參與須用合法、理性管道：社區會議、公聽會、志工服務、合法表達意見。",
+  "網路行為同樣受規範：保護隱私、查證訊息、不霸凌、不侵權。"],
+ traps:[
+  "道德與法律重疊的情境：有些行為同時違反兩者，要看題目問的是哪一層次。",
+  "同理心不等於同情，也不等於同意對方所有意見。",
+  "性別平等是機會與權利平等，不是要求所有人做完全相同的工作。",
+  "尊重多元文化是欣賞差異，不是取消差異或要求同化。"]},
+"寫作":{book:"寫作測驗",core:[
+  "審題：抓題目關鍵詞——「那一次」是單一具體事件，「學會」要有前後轉變，「堅持」是困難中不放棄。",
+  "選材：選親身經歷、細節記得清楚的一件事，一件事寫深勝過多件事寫淺。",
+  "心理轉折：想放棄的時刻、掙扎、決定堅持的關鍵，是文章的重點。",
+  "結尾體會：由事件自然帶出感想，並扣回題目，不要只喊口號。"],
+ rules:[
+  "結構安排：起（事件與困難）→ 承（想放棄與掙扎）→ 轉（堅持的關鍵）→ 合（結果與體會）。",
+  "字數約 400 至 600 字，分段清楚，標點符號使用正確。",
+  "細節描寫交替使用動作、對話與感受，讓畫面具體，不要只寫結論。"],
+ traps:[
+  "只寫口號與感想，沒有事件經過，內容空泛。",
+  "寫了好幾件事卻每件都淺，缺乏心理轉折。",
+  "結尾體會與前文事件脫節，或忘了扣回題目。",
+  "錯別字與標點錯誤（的／得／地、引號用法），字數嚴重不足或超字。"]}
+};
+function reviewHTML(sub){
+  if(curVersion().id!=="v1") return "";
+  const r=REVIEW_V1[sub];
+  if(!r) return "";
+  const col=(title,items)=>'<div><h3>'+title+'</h3><ul>'+items.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul></div>";
+  return '<details class="review"><summary>考前重點複習<span class="badge plain">不強制</span>'
+    +'<span class="review-hint">開始作答前或作答中都可查看，不影響計時與紀錄</span>'
+    +'<span class="review-toggle" aria-hidden="true"></span></summary>'
+    +'<div class="review-body"><p class="review-scope">'+sub+'・v1 出題範圍（國一上第 1 冊基礎，'+esc(r.book)+'）。作答中查看時計時照常進行；複習內容為範圍重點，不含題目答案。</p>'
+    +'<div class="review-cols">'+col("核心觀念",r.core)+col("公式／規則",r.rules)+col("易錯點",r.traps)+"</div>"
+    +"</div></details>";
+}
 function viewStart(){
   const v=curVersion(); const sub=currentSubject; const meta=subjMeta(sub);
   const past=records.filter(r=>r.subject===sub&&r.version===v.label);
@@ -772,6 +950,7 @@ function viewStart(){
     h+='<p>上次作答（'+esc(last.timestamp)+'）：<strong>'+(sub==="寫作"?(last.grade==null?"待自評":last.grade+" 級分"):last.score+" 分（答對 "+last.correct+"/"+last.total+" 題）")+'</strong>，歷次紀錄永久保留，可重新作答挑戰。</p>';
   }
   h+='<p class="hint">按下開始後才顯示題目並開始計時；交卷前不可切換科目與版本。作答中重新整理頁面，會接續進度與計時。</p>'
+    +reviewHTML(sub)
     +'<div class="btn-row"><button class="btn primary big" id="startBtn" type="button">開始作答</button></div></section>';
   return h;
 }
@@ -799,7 +978,7 @@ function statusBar(p,meta){
 }
 function viewAnswering(p){
   const sub=currentSubject; const meta=subjMeta(sub);
-  let h=statusBar(p,meta);
+  let h=statusBar(p,meta)+reviewHTML(sub);
   if(sub==="寫作"){
     h+='<section class="card"><h2>'+esc(meta.title)+'</h2><p style="white-space:pre-wrap">'+esc(meta.prompt)+'</p>'
       +'<label for="essayBox" style="font-weight:700">作答區</label>'

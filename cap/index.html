@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>會考各科網路考卷與答題系統</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'global'}};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:#f1f5f9;color:#0f172a;margin:0}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+  .btn{border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:700;background:#e2e8f0;color:#0f172a}
+  .btn:hover{filter:brightness(.96)} .btn-primary{background:#2563eb;color:#fff}.btn-green{background:#059669;color:#fff}
+  .btn-red{background:#dc2626;color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
+  .tab{border:2px solid #cbd5e1;background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:700}
+  .tab.active{background:#2563eb;border-color:#2563eb;color:#fff}
+  .tab:disabled{opacity:.45;cursor:not-allowed}
+  .startBox{text-align:center;padding:28px 12px}
+  .btn-start{font-size:1.3rem;padding:16px 44px;border-radius:14px;margin-top:18px}
+  .lockNote{color:#b91c1c;font-weight:700;margin-top:10px}
+  .versionNotice{background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:14px 16px;margin:14px 0;font-weight:700}
+  .versionNotice button{margin-left:10px}
+  .pendingNote{color:#b45309;font-weight:800}
+  .updateCountdown{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 16px;margin:14px 0;font-weight:700}
+  .updateCountdown .ucLabel{background:#2563eb;color:#fff;border-radius:999px;padding:3px 12px;font-size:.9rem;white-space:nowrap}
+  .updateCountdown .ucTime{font-variant-numeric:tabular-nums}
+  .option{display:block;width:100%;text-align:left;border:2px solid #e2e8f0;background:#fff;border-radius:12px;padding:14px;margin:10px 0;cursor:pointer;font-size:1rem}
+  .option.selected{border-color:#2563eb;background:#eff6ff}
+  .option.correct{border-color:#059669;background:#ecfdf5}.option.wrong{border-color:#dc2626;background:#fef2f2}
+  .gridbtn{width:44px;height:44px;border-radius:10px;border:2px solid #fca5a5;background:#fef2f2;cursor:pointer;font-weight:800;color:#991b1b}
+  .gridbtn.answered{border-color:#2563eb;background:#2563eb;color:#fff}
+  .gridbtn.current{outline:3px solid #f59e0b;outline-offset:2px}
+  .progressOuter{height:14px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+  .progressInner{height:100%;background:#2563eb;transition:width .3s}
+  table{width:100%;border-collapse:collapse}th,td{border:1px solid #e2e8f0;padding:8px;text-align:left}th{background:#f8fafc}
+  .modalBack{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modalBack.show{display:flex}.modalBox{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:24px;max-height:90vh;overflow:auto}
+  .warn{color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:12px;font-weight:700}
+  textarea{width:100%;min-height:260px;border:2px solid #cbd5e1;border-radius:12px;padding:14px;font-size:1rem;box-sizing:border-box}
+  select{border:1px solid #cbd5e1;border-radius:8px;padding:6px}
+  
+  .flex{display:flex}.flex-wrap{flex-wrap:wrap}.gap-2{gap:8px}.justify-between{justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .mt-4{margin-top:16px}.my-3{margin-top:12px;margin-bottom:12px}.my-4{margin-top:16px;margin-bottom:16px}
+  .text-3xl{font-size:1.875rem;line-height:1.25}.text-2xl{font-size:1.5rem;line-height:1.3}.text-lg{font-size:1.125rem}
+  .font-bold{font-weight:700}.font-extrabold{font-weight:800}
+  button,select{min-height:40px}
+  .field{display:block;margin:10px 0;font-weight:700}
+  .field input{display:block;width:100%;margin-top:6px;padding:10px 12px;border:2px solid #cbd5e1;border-radius:10px;font-size:1rem;box-sizing:border-box;background:#fff;color:#0f172a}
+  details{margin-top:14px}summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word;font-size:.85rem;line-height:1.5}
+  .okText{color:#047857;font-weight:700}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .reviewItem{border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:12px 0}
+  .scopeTag{display:inline-block;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:700;margin-left:8px}
+  .diffTag{display:inline-block;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:700;margin-left:8px}
+  .scopeChip{display:inline-block;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:999px;padding:3px 10px;margin:3px 4px 3px 0;font-size:.9rem;font-weight:700}
+  .scopeChip.miss{background:transparent;border:1px dashed #94a3b8;color:#64748b}
+  .versionBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0;font-weight:700}
+  @media (max-width:640px){
+    .wrap{padding:12px}
+    .card{padding:16px}
+    table,tr,td{display:block;width:100%}
+    tr.thead{display:none}
+    tr{border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px;padding:6px 10px}
+    td{border:0;border-bottom:1px solid #f1f5f9;padding:6px 2px;display:flex;justify-content:space-between;gap:16px;word-break:break-word}
+    td:last-child{border-bottom:0}
+    td::before{content:attr(data-label);font-weight:700;color:#475569;flex:none}
+  }
+  @media (prefers-color-scheme:dark){
+    body{background:#0f172a;color:#e2e8f0}
+    .card{background:#1e293b;border-color:#334155;box-shadow:none}
+    .btn{background:#334155;color:#e2e8f0}.btn-primary{background:#2563eb;color:#fff}
+    .btn-green{background:#059669;color:#fff}.btn-red{background:#dc2626;color:#fff}
+    .tab{background:#1e293b;border-color:#475569;color:#e2e8f0}
+    .tab.active{background:#2563eb;border-color:#2563eb;color:#fff}
+    .option{background:#1e293b;border-color:#475569;color:#e2e8f0}
+    .option.selected{border-color:#3b82f6;background:#172554}
+    .option.correct{border-color:#059669;background:#052e22}
+    .option.wrong{border-color:#dc2626;background:#450a0a}
+    .gridbtn{background:#450a0a;border-color:#991b1b;color:#fca5a5}
+    .gridbtn.answered{background:#2563eb;border-color:#2563eb;color:#fff}
+    .progressOuter{background:#334155}
+    th{background:#0f172a}th,td{border-color:#334155}
+    .modalBox{background:#1e293b;color:#e2e8f0}
+    .warn{color:#fca5a5;background:#450a0a;border-color:#991b1b}
+    .lockNote{color:#fca5a5}
+    .versionNotice{background:#451a03;border-color:#d97706;color:#fde68a}
+    .pendingNote{color:#fbbf24}
+    .updateCountdown{background:#172554;border-color:#1d4ed8;color:#dbeafe}
+    textarea{background:#0f172a;color:#e2e8f0;border-color:#475569}
+    select{background:#0f172a;color:#e2e8f0;border-color:#475569}
+    .field input{background:#0f172a;color:#e2e8f0;border-color:#475569}
+    .reviewItem{border-color:#334155}
+    .scopeTag{background:#052e22;border-color:#059669;color:#6ee7b7}
+    .scopeChip{background:#172554;border-color:#1d4ed8;color:#bfdbfe}
+    .diffTag{background:#451a03;border-color:#92400e;color:#fcd34d}
+    .scopeChip.miss{background:transparent;border-color:#475569;color:#94a3b8}
+    @media (max-width:640px){tr{border-color:#334155}td{border-bottom-color:#334155}td::before{color:#94a3b8}}
+  }
+  @media print{.no-print{display:none!important}body{background:#fff}.card{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <h1 class="text-3xl font-extrabold">會考各科網路考卷與答題系統</h1>
+    <p>範圍：第二次模擬考 1–4 冊。選擇科目後，按「開始作答」才會顯示題目並開始計時；作答期間不可切換科目，交卷後才公布解析，並可把錯題統計回填到統計表。</p>
+    <div class="updateCountdown no-print"><span class="ucLabel">題目更新檢查</span><span class="ucTime" id="weeklyCountdown">最新版 v2（2026-12-20）｜每週日 20:00 檢查更新，本週有學習紀錄時更新題目｜下次檢查計算中…</span></div>
+    <div class="versionBar no-print"><label for="versionSelect">題目版本</label><select id="versionSelect" onchange="switchVersion(this.value)"></select><span id="versionNote"></span></div>
+    <div id="versionNotice" class="versionNotice no-print" style="display:none" aria-live="polite"></div>
+    <p class="warn" id="offlineNote">提醒：作答與紀錄保存在這台裝置的瀏覽器中，換裝置不會自動同步。交卷並回填錯題統計後，按下方「回報結果」的按鈕複製試算表列，再貼到老師的試算表即可；也可匯出 JSON 或 CSV 備份。</p>
+  </header>
+
+  <nav class="card no-print" aria-label="科目選擇">
+    <div id="subjectTabs" class="flex flex-wrap gap-2"></div>
+    <p id="lockNote" class="lockNote" style="display:none" aria-live="polite"></p>
+    <div class="mt-4">
+      <div class="flex justify-between"><span id="progressText">學習進度：尚未開始</span><span id="timerText">尚未開始計時</span></div>
+      <div class="progressOuter" aria-label="學習進度條"><div id="progressBar" class="progressInner" style="width:0%"></div></div>
+    </div>
+  </nav>
+
+  <main id="examArea" class="card"></main>
+
+  <section class="card no-print">
+    <h2 class="text-2xl font-bold">題目跳轉</h2>
+    <p>藍色表示已作答；紅色表示未作答，請特別留意。</p>
+    <div id="questionGrid" class="flex flex-wrap gap-2"></div>
+    <div class="flex flex-wrap gap-2 mt-4">
+      <button class="btn" id="prevBtn" onclick="moveQuestion(-1)">上一題</button>
+      <button class="btn" id="nextBtn" onclick="moveQuestion(1)">下一題</button>
+      <button class="btn btn-red" id="submitBtn" onclick="confirmSubmit()">交卷</button>
+      <button class="btn" id="resetBtn" onclick="resetSubject()">重作本科</button>
+    </div>
+  </section>
+
+  <section id="resultArea" class="card" style="display:none"></section>
+
+  <section class="card">
+    <h2 class="text-2xl font-bold">錯題統計表</h2>
+    <div id="statsArea">尚無已回填的錯題統計。完成一科並交卷後，請在解析區選擇錯誤類型，再按「回填統計表」。</div>
+    <p id="reportStatus" class="pendingNote" aria-live="polite"></p>
+    <div class="flex flex-wrap gap-2 mt-4 no-print">
+      <button class="btn btn-green" onclick="copyAndOpenSheet()">複製並開啟試算表</button>
+      <button class="btn" onclick="downloadCSV()">匯出 CSV</button>
+      <button class="btn" onclick="exportJSON()">匯出 JSON</button>
+      <button class="btn" onclick="exportXML()">匯出 XML</button>
+      <button class="btn" onclick="exportPDF()">列印／匯出 PDF</button>
+      <button class="btn btn-red" onclick="clearAllData()">清除本機紀錄</button>
+      <button class="btn btn-primary" onclick="copyAndOpenSheet()">回報結果</button>
+      <button class="btn" id="confirmReportedBtn" onclick="confirmReported()" style="display:none">我已貼上，標記已回報</button>
+    </div>
+    <p>試算表回填欄位與「會考每日學習紀錄」一致，共 13 欄：時間戳記、科目、單元名稱、今日讀書分鐘數、五種錯誤類型、自評掌握度、卡關題目備註、考卷版本、錯題範圍。備註欄開頭會標示得分與錯題範圍（例如「得分 80 分（答對 20/25 題）；版本 v2；錯題範圍：一元一次方程式x2；錯題：第3題(觀念不懂)…」），寫作測驗則標示完成與字數，供考試結果分析使用。回報只會複製「未回報」的列，已回報的列不會重複複製；複製後請確認已貼上，未確認者會保留為待回報並提示。按「複製並開啟試算表」後，貼到<a href="https://docs.google.com/spreadsheets/d/1RpLYXtzynnAt9IwtE6mLv7bOyx_FVNeJRztpBkD71oQ/edit?usp=sharing" target="_blank" rel="noopener">老師的試算表</a>下一列即可。</p>
+  </section>
+
+  <section class="card">
+    <h2 class="text-2xl font-bold">出題範圍覆蓋統計</h2>
+    <p>依各科 1–4 冊範圍清單，以頁面內保留的所有版本題目計算：藍色為已考過的範圍（括號為題數），虛線為尚未考過的範圍。每週更新出題時優先補尚未考過與易錯的範圍。下方另列最新版各科難易度分布（普通 20%、中等 50%、困難 20%、挑戰 10%，每科 25 題約普通 5 題、中等 12 題、困難 5 題、挑戰 3 題），交卷後解析亦逐題標示範圍與難易度。</p>
+    <div id="coverageArea"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="text-2xl font-bold">歷次紀錄</h2>
+    <div id="historyArea">尚無紀錄。</div>
+  </section>
+</div>
+
+<div id="modal" class="modalBack" role="dialog" aria-modal="true">
+  <div class="modalBox">
+    <h2 id="modalTitle" class="text-2xl font-bold"></h2>
+    <div id="modalBody" class="my-4"></div>
+    <div id="modalActions" class="flex flex-wrap gap-2"></div>
+  </div>
+</div>
+
+<script>
+const TRIANGLE_IMG = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNjAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgMzYwIDI0MCI+PHJlY3Qgd2lkdGg9IjM2MCIgaGVpZ2h0PSIyNDAiIGZpbGw9IndoaXRlIi8+PHBvbHlnb24gcG9pbnRzPSI5MCw1MCA5MCwxOTAgMzAwLDE5MCIgZmlsbD0iI2RiZWFmZSIgc3Ryb2tlPSIjMWQ0ZWQ4IiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNOTAgMTY1IEwxMTUgMTY1IEwxMTUgMTkwIiBmaWxsPSJub25lIiBzdHJva2U9IiMxMTE4MjciIHN0cm9rZS13aWR0aD0iMiIvPjx0ZXh0IHg9Ijc4IiB5PSI0MiIgZm9udC1zaXplPSIyMiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPkE8L3RleHQ+PHRleHQgeD0iNjIiIHk9IjIxNSIgZm9udC1zaXplPSIyMiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPkI8L3RleHQ+PHRleHQgeD0iMzA1IiB5PSIyMTUiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj5DPC90ZXh0Pjx0ZXh0IHg9IjUyIiB5PSIxMjgiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj42PC90ZXh0Pjx0ZXh0IHg9IjE4OCIgeT0iMjE4IiBmb250LXNpemU9IjIwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+ODwvdGV4dD48dGV4dCB4PSIyMDUiIHk9IjEwNSIgZm9udC1zaXplPSIyMCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPj88L3RleHQ+PC9zdmc+";
+
+const PAPERS_V1 = {
+  chinese:{name:"國文",minutes:40,questions:[
+    {unit:"國文－語意理解",scope:"語意理解",q:"「小安交報告前反覆檢查數據，連小數點後第二位也不放過。」最能形容小安的是？",options:["一絲不苟","馬馬虎虎","敷衍了事","半途而廢"],answer:0,explain:"反覆檢查細節，表示做事認真仔細。"},
+    {unit:"國文－文言文",scope:"文言文",q:"「學而不思則罔，思而不學則殆」的意思是？",options:["只讀書不思考會迷惘，只思考不讀書會疑惑","讀書比思考重要","思考比讀書重要","讀書與思考都不重要"],answer:0,explain:"學習與思考必須互相配合。"},
+    {unit:"國文－修辭",scope:"修辭",q:"「月亮像一面鏡子掛在天上」用了哪種修辭？",options:["擬人","比喻","排比","誇飾"],answer:1,explain:"以鏡子比喻月亮。"},
+    {unit:"國文－字形",scope:"字形",q:"下列何者沒有錯字？",options:["再接再勵","迫不急待","一籌莫展","甘敗下風"],answer:2,explain:"正確寫法分別為再接再厲、迫不及待、甘拜下風。"},
+    {unit:"國文－主旨推論",scope:"主旨推論",q:"「真正的節水不是少喝一口水，而是修好漏水的水龍頭。」主旨是？",options:["喝水不重要","從源頭解決浪費更有效","水龍頭很容易壞","節水只是口號"],answer:1,explain:"重點在處理浪費的源頭。"},
+    {unit:"國文－字音",scope:"字音",q:"下列「」中的字，讀音相同的是？",options:["「行」走／銀「行」","「長」大／「長」短","「重」要／「重」複","音「樂」／「樂」器"],answer:3,explain:"音樂與樂器的「樂」都讀作 ㄩㄝˋ。"},
+    {unit:"國文－文言文",scope:"文言文",q:"「己所不欲，勿施於人」的意思是？",options:["自己不想要的，不要強加給別人","自己想要的，要立刻得到","別人想要的，都要給他","不要和別人來往"],answer:0,explain:"強調推己及人。"},
+    {unit:"國文－句意理解",scope:"句意理解",q:"「他雖然失敗多次，仍不放棄。」這句話強調的是？",options:["失敗很容易","堅持不放棄","放棄比較好","成功全靠運氣"],answer:1,explain:"「雖然……仍……」凸顯堅持。"},
+    {unit:"國文－語序",scope:"語序",q:"下列句子何者最通順？",options:["我把書放在桌上。","書把我放在桌上。","桌上把書放我。","放書我桌上把。"],answer:0,explain:"主詞、動作與受詞順序正確。"},
+    {unit:"國文－閱讀推論",scope:"閱讀推論",q:"學校公告：「本月回收量比上月增加，廚餘量則減少。」可推論？",options:["大家更重視資源回收與減少浪費","學校不再回收","廚餘量增加","回收量減少"],answer:0,explain:"回收增加、廚餘減少，顯示行為改善。"},
+    {unit:"國文－成語",scope:"成語",q:"「他做事總是未雨綢繆，提前做好準備。」未雨綢繆的意思是？",options:["事先做好準備","下雨後再修屋頂","臨時抱佛腳","放棄準備"],answer:0,explain:"未雨綢繆指事先做好防備。"},
+    {unit:"國文－文言文",scope:"文言文",q:"「溫故而知新」的意思是？",options:["只複習不思考","複習舊知識而有新體會","忘記舊知識","只學新知識"],answer:1,explain:"複習已學內容，能得到新的理解。"},
+    {unit:"國文－修辭",scope:"修辭",q:"「風兒輕輕地唱著歌」用了哪種修辭？",options:["比喻","擬人","誇飾","設問"],answer:1,explain:"把風寫得像人一樣唱歌，是擬人。"},
+    {unit:"國文－字形",scope:"字形",q:"下列何者沒有錯字？",options:["變本加利","走頭無路","按部就班","挺而走險"],answer:2,explain:"正確寫法分別為變本加厲、走投無路、鋌而走險。"},
+    {unit:"國文－閱讀推論",scope:"閱讀推論",q:"圖書館公告：「本週借書人次增加，逾期未還的冊數也增加。」可推論？",options:["沒有人借書","逾期問題不存在","使用率提高，但需提醒準時還書","圖書館即將關閉"],answer:2,explain:"借閱與逾期同時增加，需加強還書提醒。"},
+    {unit:"國文－主旨推論",scope:"主旨推論",q:"「失敗不是終點，而是修正方向的路標。」主旨是？",options:["失敗代表一切結束","失敗可幫助修正方向","不要嘗試新事物","方向並不重要"],answer:1,explain:"把失敗視為調整方向的依據。"},
+    {unit:"國文－字音",scope:"字音",q:"下列「」中的字，讀音相同的是？",options:["「行」人／「行」為","「長」大／「長」短","「重」要／「重」複","音「樂」／「樂」趣"],answer:0,explain:"行人與行為的「行」都讀作 ㄒㄧㄥˊ。"},
+    {unit:"國文－文言文",scope:"文言文",q:"「學而時習之」中的「之」指的是？",options:["所學的內容","前往","的","沒有意義"],answer:0,explain:"「之」代指所學的知識。"},
+    {unit:"國文－句意理解",scope:"句意理解",q:"「與其抱怨天氣，不如帶把傘。」這句話強調的是？",options:["抱怨天氣","天氣無法改變","採取行動解決問題","不要出門"],answer:2,explain:"強調以實際行動因應問題。"},
+    {unit:"國文－成語運用",scope:"成語運用",q:"下列成語運用不恰當的是？",options:["他孜孜不倦地讀書","教室布置得井然有序","畫中人物栩栩如生","他作弊被抓，真是名列前茅"],answer:3,explain:"名列前茅指名次在前，不能用於作弊被抓。"},
+    {unit:"國文－標點符號",scope:"標點符號",q:"下列標點符號使用正確的是？",options:["你去嗎？他問。","「你去嗎？」他問。","你去嗎，他問？","「你去嗎」他問？"],answer:1,explain:"引述他人的問句時，問號放在引號內。"},
+    {unit:"國文－詞語選用",scope:"詞語選用",q:"「這件衣服的顏色很___，適合正式場合。」空格最適合填入？",options:["鮮豔刺眼","吵鬧","透明","沉穩"],answer:3,explain:"正式場合適合沉穩的顏色。"},
+    {unit:"國文－閱讀推論",scope:"閱讀推論",q:"學校公告：「因連日大雨，運動會延期舉行。」運動會延期的原因是？",options:["場地維修","下雨","人數不足","改為室內舉行"],answer:1,explain:"公告明言因連日大雨而延期。"},
+    {unit:"國文－文言文",scope:"文言文",q:"「三人行，必有我師焉」的意思是？",options:["三個人中一定有老師","身邊的人都有值得學習之處","不要向別人學習","老師比學生多"],answer:1,explain:"強調隨處都有可學習的對象。"},
+    {unit:"國文－修辭",scope:"修辭",q:"「他喜歡跑步，喜歡游泳，喜歡騎車。」用了哪種修辭？",options:["比喻","擬人","排比","反問"],answer:2,explain:"三個結構相同的短語並列，是排比。"}
+  ]},
+  english:{name:"英文",minutes:40,questions:[
+    {unit:"英文－文法",scope:"現在簡單式",q:"She ___ to school by bus every day.",options:["go","goes","going","gone"],answer:1,explain:"主詞 She 為第三人稱單數，動詞加 s。"},
+    {unit:"英文－字彙",scope:"生活字彙",q:"The box is too heavy. I need someone to help me ___ it.",options:["lift","drop","hide","draw"],answer:0,explain:"lift 表示舉起、搬起。"},
+    {unit:"英文－閱讀",scope:"告示閱讀",q:"Sign: Library closed on Mondays. Open Tue–Sun, $9$ a.m.–$5$ p.m. When can you borrow books?",options:["Monday morning","Tuesday afternoon","Sunday night","Monday evening"],answer:1,explain:"週二下午在開放時間內。"},
+    {unit:"英文－時態",scope:"過去進行式",q:"We ___ dinner when Dad came home.",options:["have","has","were having","will has"],answer:2,explain:"過去某時正在進行的動作，用過去進行式。"},
+    {unit:"英文－閱讀推論",scope:"人物特質推論",q:"Tom practices piano for an hour every day, even on weekends. He never gives up. Tom is ___.",options:["lazy","hard-working","careless","shy"],answer:1,explain:"每天練習且不放棄，表示勤奮。"},
+    {unit:"英文－比較級",scope:"形容詞比較級",q:"This book is ___ than that one.",options:["interesting","more interesting","most interesting","interestinger"],answer:1,explain:"interesting 的比較級為 more interesting。"},
+    {unit:"英文－介系詞",scope:"地點介系詞",q:"We arrived ___ Taipei at noon.",options:["in","on","at","to"],answer:0,explain:"arrive in 加城市名。"},
+    {unit:"英文－助動詞",scope:"情態助動詞",q:"You ___ wear a seat belt in a car.",options:["must","may not to","are must","musts"],answer:0,explain:"must 表示必須。"},
+    {unit:"英文－閱讀",scope:"天氣閱讀",q:"Weather report: It will rain tomorrow. What should you take?",options:["Sunglasses","An umbrella","A swimsuit","A fan"],answer:1,explain:"下雨天應帶傘。"},
+    {unit:"英文－字彙",scope:"反義詞",q:"The opposite of ancient is ___.",options:["old","modern","quiet","heavy"],answer:1,explain:"ancient 為古老的，反義詞為 modern。"},
+    {unit:"英文－時態",scope:"現在完成式",q:"I ___ my homework already.",options:["finish","finished","have finished","finishes"],answer:2,explain:"already 搭配現在完成式 have finished。"},
+    {unit:"英文－被動語態",scope:"被動語態",q:"The window was broken ___ the ball.",options:["with","by","from","to"],answer:1,explain:"被動語態用 by 引出動作者。"},
+    {unit:"英文－字彙",scope:"借還字彙",q:"Can I ___ your pen for a moment?",options:["borrow","lend","keep","buy"],answer:0,explain:"borrow 表示向別人借。"},
+    {unit:"英文－條件句",scope:"條件句",q:"If it rains tomorrow, we ___ at home.",options:["stay","stays","will stay","stayed"],answer:2,explain:"If 子句用現在式，主要子句用 will。"},
+    {unit:"英文－閱讀",scope:"告示閱讀",q:"Sign: No food or drinks in the museum. What can't you do there?",options:["Read books","Eat lunch","Sit quietly","Look at paintings"],answer:1,explain:"標示禁止飲食，不能在館內吃午餐。"},
+    {unit:"英文－關係代名詞",scope:"關係代名詞",q:"The girl ___ is singing is my sister.",options:["who","which","where","when"],answer:0,explain:"先行詞為人，用 who。"},
+    {unit:"英文－最高級",scope:"形容詞最高級",q:"He is the ___ student in our class.",options:["tall","taller","more tall","tallest"],answer:3,explain:"the 加最高級 tallest。"},
+    {unit:"英文－助動詞",scope:"建議句",q:"You look tired. You ___ take a rest.",options:["shouldn't","should","mustn't","can't"],answer:1,explain:"should 用於提出建議。"},
+    {unit:"英文－介系詞",scope:"時間介系詞",q:"We play basketball ___ Sunday morning.",options:["in","at","on","to"],answer:2,explain:"特定日期的上午用 on。"},
+    {unit:"英文－閱讀推論",scope:"健康生活推論",q:"Amy gets up early and runs every morning. She also eats lots of vegetables. Amy is ___.",options:["lazy","healthy and active","careless","afraid"],answer:1,explain:"早起運動、飲食均衡，表示健康有活力。"},
+    {unit:"英文－過去式",scope:"動詞過去式",q:"Yesterday I ___ a new book.",options:["buy","buys","buyed","bought"],answer:3,explain:"buy 的過去式是不規則的 bought。"},
+    {unit:"英文－數量詞",scope:"不可數名詞數量詞",q:"How ___ water do you drink every day?",options:["much","many","few","several"],answer:0,explain:"water 是不可數名詞，用 much。"},
+    {unit:"英文－連接詞",scope:"讓步連接詞",q:"___ he was sick, he still went to school.",options:["Because","Although","So","But"],answer:1,explain:"Although 表示雖然，帶出讓步語氣。"},
+    {unit:"英文－字彙",scope:"反義詞",q:"The opposite of full is ___.",options:["heavy","clean","empty","quiet"],answer:2,explain:"full 為滿的，反義詞為 empty。"},
+    {unit:"英文－對話",scope:"購物對話",q:"A: How much is this shirt? B: ___",options:["It's five hundred dollars.","I'm fine, thank you.","Yes, please.","At seven o'clock."],answer:0,explain:"問價錢，回答金額。"}
+  ]},
+  math:{name:"數學",minutes:50,questions:[
+    {unit:"數學－一元一次方程式",scope:"一元一次方程式",q:"解方程式 $3x-7=2x+5$，$x=$？",options:["$2$","$12$","$-2$","$-12$"],answer:1,explain:"移項得 $x=12$。"},
+    {unit:"數學－二元一次聯立方程式",scope:"二元一次聯立方程式",q:"$x+y=10$，$x-y=4$，則 $xy=$？",options:["$16$","$21$","$24$","$25$"],answer:1,explain:"$x=7$，$y=3$，故 $xy=21$。"},
+    {unit:"數學－座標與距離",scope:"座標與距離",q:"座標平面上點 $(-3,4)$ 與原點的距離是？",options:["$1$","$5$","$7$","$25$"],answer:1,explain:"距離為 $\\sqrt{(-3)^2+4^2}=5$。"},
+    {unit:"數學－等差數列",scope:"等差數列",q:"等差數列 $5,9,13,17,\\ldots$ 的第 $10$ 項是？",options:["$37$","$41$","$45$","$49$"],answer:1,explain:"第 $10$ 項為 $5+9\\times4=41$。"},
+    {unit:"數學－一元二次方程式",scope:"一元二次方程式",q:"$x^2-5x+6=0$ 的解是？",options:["$x=1$ 或 $x=6$","$x=2$ 或 $x=3$","$x=-2$ 或 $x=-3$","$x=5$ 或 $x=6$"],answer:1,explain:"因式分解為 $(x-2)(x-3)=0$。"},
+    {unit:"數學－整數運算",scope:"整數運算",q:"$(-3)+8-5=$？",options:["$-10$","$0$","$10$","$16$"],answer:1,explain:"依序計算得 $0$。"},
+    {unit:"數學－比例",scope:"比例",q:"若 $x:6=4:8$，則 $x=$？",options:["$2$","$3$","$4$","$12$"],answer:1,explain:"$8x=24$，故 $x=3$。"},
+    {unit:"數學－畢氏定理",scope:"畢氏定理",q:"如圖，直角三角形 $AB=6$、$BC=8$，則 $AC=$？",image:TRIANGLE_IMG,options:["$10$","$12$","$14$","$48$"],answer:0,explain:"$AC=\\sqrt{6^2+8^2}=10$。"},
+    {unit:"數學－一次函數",scope:"一次函數",q:"函數 $y=2x+1$，當 $x=3$ 時，$y=$？",options:["$5$","$6$","$7$","$9$"],answer:2,explain:"$y=2\\times3+1=7$。"},
+    {unit:"數學－平方根",scope:"平方根",q:"$\\sqrt{49}=$？",options:["$6$","$7$","$24.5$","$49$"],answer:1,explain:"$7^2=49$，故平方根取正值為 $7$。"},
+    {unit:"數學－分數運算",scope:"分數運算",q:"$\\frac{3}{4}+\\frac{1}{6}=$？",options:["$\\frac{4}{6}$","$\\frac{7}{12}$","$\\frac{11}{12}$","$\\frac{1}{2}$"],answer:2,explain:"通分得 $\\frac{9}{12}+\\frac{2}{12}=\\frac{11}{12}$。"},
+    {unit:"數學－指數運算",scope:"指數運算",q:"$2^3\\times2^2=$？",options:["$16$","$32$","$64$","$12$"],answer:1,explain:"$2^3\\times2^2=2^5=32$。"},
+    {unit:"數學－一元一次不等式",scope:"一元一次不等式",q:"解不等式 $2x-3>5$，得？",options:["$x>1$","$x<4$","$x>4$","$x>8$"],answer:2,explain:"移項得 $2x>8$，故 $x>4$。"},
+    {unit:"數學－乘法公式",scope:"乘法公式",q:"$(x+3)^2=$？",options:["$x^2+6x+9$","$x^2+9$","$x^2+3x+9$","$x^2+6x+3$"],answer:0,explain:"依和的平方公式展開。"},
+    {unit:"數學－因式分解",scope:"因式分解",q:"$x^2-9$ 因式分解為？",options:["$(x-3)(x-3)$","$(x+3)(x-3)$","$(x+9)(x-1)$","$x(x-9)$"],answer:1,explain:"依平方差公式 $x^2-3^2=(x+3)(x-3)$。"},
+    {unit:"數學－三角形內角",scope:"三角形內角",q:"三角形兩內角分別為 $50^\\circ$ 與 $60^\\circ$，第三個內角是？",options:["$40^\\circ$","$50^\\circ$","$60^\\circ$","$70^\\circ$"],answer:3,explain:"內角和 $180^\\circ$，故第三角為 $70^\\circ$。"},
+    {unit:"數學－平行四邊形",scope:"平行四邊形",q:"平行四邊形的一個內角為 $110^\\circ$，它的對角是？",options:["$70^\\circ$","$90^\\circ$","$110^\\circ$","$180^\\circ$"],answer:2,explain:"平行四邊形對角相等。"},
+    {unit:"數學－機率",scope:"機率",q:"袋中有 $3$ 顆紅球與 $2$ 顆藍球，隨機摸出一顆是紅球的機率是？",options:["$\\frac{3}{5}$","$\\frac{2}{5}$","$\\frac{3}{2}$","$\\frac{1}{5}$"],answer:0,explain:"紅球占總數 $5$ 顆中的 $3$ 顆。"},
+    {unit:"數學－統計",scope:"平均數",q:"數據 $6,8,10,12$ 的平均數是？",options:["$8$","$9$","$10$","$36$"],answer:1,explain:"總和 $36$ 除以 $4$ 得 $9$。"},
+    {unit:"數學－統計",scope:"中位數",q:"數據 $4,6,8,10$ 的中位數是？",options:["$6$","$7$","$8$","$28$"],answer:1,explain:"中間兩數 $6$ 與 $8$ 的平均為 $7$。"},
+    {unit:"數學－圓",scope:"圓周長",q:"半徑 $5\\ \\text{cm}$ 的圓，圓周長是？",options:["$5\\pi\\ \\text{cm}$","$10\\pi\\ \\text{cm}$","$25\\pi\\ \\text{cm}$","$20\\pi\\ \\text{cm}$"],answer:1,explain:"圓周長為 $2\\pi r=10\\pi\\ \\text{cm}$。"},
+    {unit:"數學－一次函數",scope:"一次函數",q:"函數 $y=-3x+2$，當 $x$ 增加時，$y$ 如何變化？",options:["$y$ 隨之增加","$y$ 隨之減少","$y$ 不變","無法判斷"],answer:1,explain:"係數為負，$x$ 增加時 $y$ 減少。"},
+    {unit:"數學－比例尺",scope:"比例尺",q:"地圖比例尺為 $1:10000$，圖上距離 $3\\ \\text{cm}$ 的實際距離是？",options:["$30\\ \\text{m}$","$3000\\ \\text{m}$","$300\\ \\text{m}$","$3\\ \\text{m}$"],answer:2,explain:"實際距離為 $3\\times10000\\ \\text{cm}=300\\ \\text{m}$。"},
+    {unit:"數學－絕對值",scope:"絕對值",q:"$|-8|+|3|=$？",options:["$-5$","$5$","$-11$","$11$"],answer:3,explain:"$|-8|=8$，$|3|=3$，和為 $11$。"},
+    {unit:"數學－根式運算",scope:"根式運算",q:"$\\sqrt{18}$ 化簡後是？",options:["$9\\sqrt{2}$","$3\\sqrt{2}$","$\\sqrt{9}$","$2\\sqrt{3}$"],answer:1,explain:"$\\sqrt{18}=\\sqrt{9\\times2}=3\\sqrt{2}$。"}
+  ]},
+  social:{name:"社會",minutes:40,questions:[
+    {unit:"社會－地理",scope:"臺灣氣候與季風",q:"臺灣冬季東北季風迎風面、降雨較多的地區是？",options:["西南部","東北部","中部盆地","南部平原"],answer:1,explain:"東北部迎東北季風，降雨較多。"},
+    {unit:"社會－歷史",scope:"臺灣史－日治時期",q:"甲午戰爭後，臺灣被割讓給日本的條約是？",options:["南京條約","北京條約","馬關條約","天津條約"],answer:2,explain:"1895 年馬關條約割讓臺灣。"},
+    {unit:"社會－公民",scope:"公民基本權利",q:"憲法保障人民言論自由，這屬於？",options:["基本權利","納稅義務","服兵役義務","受國民教育義務"],answer:0,explain:"言論自由是憲法保障的基本權利。"},
+    {unit:"社會－地理",scope:"河流地形作用",q:"河流上游的特徵是？",options:["堆積作用強、河道寬廣","侵蝕作用強、河谷呈 V 形","流速最慢","形成三角洲"],answer:1,explain:"上游坡陡流急，以侵蝕為主。"},
+    {unit:"社會－歷史",scope:"臺灣史－日治時期",q:"1930 年原住民族反抗日本殖民統治的事件是？",options:["霧社事件","牡丹社事件","西來庵事件","二二八事件"],answer:0,explain:"霧社事件發生於 1930 年。"},
+    {unit:"社會－公民",scope:"地方自治與選舉",q:"縣市長的產生方式是？",options:["由總統直接任命","由人民選舉","世襲","抽籤決定"],answer:1,explain:"地方首長由人民選舉產生。"},
+    {unit:"社會－歷史",scope:"臺灣史－清領時期",q:"清領時期臺灣開港通商，與下列何者關係最密切？",options:["天津條約後淡水等港口開放","馬關條約割讓臺灣","鄭成功驅逐荷蘭人","霧社事件"],answer:0,explain:"天津條約後臺灣港口陸續開放通商。"},
+    {unit:"社會－地理",scope:"臺灣地形與河川",q:"臺灣河川多短促湍急，主要原因是？",options:["平原廣大","山地多且地勢陡峭","雨量稀少","河道人工截直"],answer:1,explain:"山地接近海岸，河流坡降大。"},
+    {unit:"社會－公民",scope:"消費者保護",q:"商品標示與實際內容不符時，消費者可主張？",options:["只能自認倒楣","要求業者負責並向主管機關申訴","必須再買一個","不得保留證據"],answer:1,explain:"消費者可保留證據並申訴求償。"},
+    {unit:"社會－歷史",scope:"中國史－民國建立",q:"中華民國成立於哪一年？",options:["1911 年","1912 年","1945 年","1949 年"],answer:1,explain:"中華民國於 1912 年成立。"},
+    {unit:"社會－地理",scope:"臺灣地形與山脈",q:"臺灣最高的山峰是？",options:["玉山","雪山","阿里山","合歡山"],answer:0,explain:"玉山是臺灣最高峰。"},
+    {unit:"社會－地理",scope:"臺灣氣候與季風",q:"夏季西南季風的迎風面、降雨較多的地區是？",options:["東北部","西南部","西北部沿海","中央山脈東側"],answer:1,explain:"夏季西南氣流在西南部迎風降雨。"},
+    {unit:"社會－歷史",scope:"臺灣史－荷鄭時期",q:"結束荷蘭在臺灣統治的人物是？",options:["劉銘傳","沈葆楨","鄭成功","施琅"],answer:2,explain:"鄭成功攻臺後，荷蘭人投降撤離。"},
+    {unit:"社會－公民",scope:"民法與成年年齡",q:"我國民法規定的成年年齡是？",options:["16 歲","18 歲","20 歲","21 歲"],answer:1,explain:"民法成年年齡為 18 歲。"},
+    {unit:"社會－經濟",scope:"需求法則",q:"其他條件不變，商品價格上升時，需求量通常會？",options:["減少","增加","變為零","不再變動"],answer:0,explain:"價格與需求量通常呈反向關係。"},
+    {unit:"社會－地理",scope:"臺灣人口與都市",q:"臺灣人口最多的直轄市是？",options:["臺北市","高雄市","臺中市","新北市"],answer:3,explain:"新北市人口為全國最多。"},
+    {unit:"社會－歷史",scope:"臺灣史－日治時期",q:"日本統治臺灣的時期是？",options:["1683–1895 年","1895–1945 年","1945–1949 年","1662–1683 年"],answer:1,explain:"自馬關條約割讓至二次大戰結束。"},
+    {unit:"社會－公民",scope:"選舉原則",q:"保障選民投票不受干擾的選舉原則是？",options:["公開亮票","由家人代投","秘密投票","口頭表決"],answer:2,explain:"無記名秘密投票保障選民自由。"},
+    {unit:"社會－地理",scope:"中國地理－河川",q:"中國最長的河流是？",options:["長江","黃河","珠江","淮河"],answer:0,explain:"長江是中國最長的河流。"},
+    {unit:"社會－歷史",scope:"中國史－秦漢",q:"統一六國、建立秦朝的人物是？",options:["漢武帝","秦始皇","唐太宗","宋太祖"],answer:1,explain:"秦始皇於西元前 221 年統一六國。"},
+    {unit:"社會－公民",scope:"五權憲法與政府組織",q:"我國負責行政事務的最高機關是？",options:["立法院","司法院","行政院","考試院"],answer:2,explain:"行政院是最高行政機關。"},
+    {unit:"社會－地理",scope:"臺灣地質與板塊",q:"臺灣位於哪兩個板塊的交界帶？",options:["太平洋板塊與印度板塊","歐亞板塊與太平洋板塊","菲律賓海板塊與印度板塊","歐亞板塊與菲律賓海板塊"],answer:3,explain:"臺灣位於歐亞板塊與菲律賓海板塊交界。"},
+    {unit:"社會－歷史",scope:"臺灣史－清領時期",q:"清領後期在臺灣推動鐵路、電報等建設的人物是？",options:["劉銘傳","鄭成功","荷蘭總督","日本總督"],answer:0,explain:"首任臺灣巡撫劉銘傳推動新政建設。"},
+    {unit:"社會－經濟",scope:"機會成本",q:"機會成本指的是？",options:["花費的金錢總額","放棄的其他選擇中價值最高者","商品的售價","生產者的利潤"],answer:1,explain:"機會成本是被放棄的最佳選擇價值。"},
+    {unit:"社會－公民",scope:"契約與法律行為",q:"契約成立的基本原則是？",options:["由一方說了算","必須口頭才成立","雙方意思表示一致","成立後不必履行"],answer:2,explain:"契約須經雙方意思表示一致而成立。"}
+  ]},
+  science:{name:"自然",minutes:50,questions:[
+    {unit:"自然－生物",scope:"光合作用",q:"光合作用的原料是？",options:["$O_2$ 與葡萄糖","$CO_2$ 與 $H_2O$","$N_2$ 與 $H_2O$","$CO_2$ 與 $O_2$"],answer:1,explain:"光合作用以 $CO_2$ 與 $H_2O$ 為原料。"},
+    {unit:"自然－理化",scope:"密度",q:"質量 $60\\ \\text{g}$、體積 $20\\ \\text{cm}^3$ 的物體，密度是？",options:["$0.33\\ \\text{g/cm}^3$","$3\\ \\text{g/cm}^3$","$40\\ \\text{g/cm}^3$","$1200\\ \\text{g/cm}^3$"],answer:1,explain:"密度為 $60\\div20=3\\ \\text{g/cm}^3$。"},
+    {unit:"自然－理化",scope:"酸鹼中和與pH值",q:"$\\text{pH}$ 值小於 $7$ 的水溶液呈？",options:["酸性","中性","鹼性","無法判斷"],answer:0,explain:"$\\text{pH}<7$ 為酸性。"},
+    {unit:"自然－物理",scope:"平均速度",q:"物體在 $20\\ \\text{s}$ 內移動 $120\\ \\text{m}$，平均速度是？",options:["$0.17\\ \\text{m/s}$","$6\\ \\text{m/s}$","$100\\ \\text{m/s}$","$2400\\ \\text{m/s}$"],answer:1,explain:"平均速度為 $120\\div20=6\\ \\text{m/s}$。"},
+    {unit:"自然－生物遺傳",scope:"遺傳與基因型",q:"基因型 $Aa$ 與 $Aa$ 交配，子代基因型為 $aa$ 的機率是？",options:["$0$","$\\frac{1}{4}$","$\\frac{1}{2}$","$\\frac{3}{4}$"],answer:1,explain:"子代組合中 $aa$ 占 $\\frac{1}{4}$。"},
+    {unit:"自然－理化",scope:"化學式與原子數",q:"化學式 $H_2O$ 表示一個分子中含有？",options:["$2$ 個 H 原子與 $1$ 個 O 原子","$1$ 個 H 原子與 $2$ 個 O 原子","$2$ 個 H 原子與 $2$ 個 O 原子","只有 H 原子"],answer:0,explain:"下標表示原子數：H 為 $2$，O 為 $1$。"},
+    {unit:"自然－理化",scope:"化學式與原子數",q:"化學式 $CO_2$ 中，C 與 O 的原子數比是？",options:["$1:1$","$1:2$","$2:1$","$2:2$"],answer:1,explain:"C 為 $1$，O 為 $2$，原子數比為 $1:2$。"},
+    {unit:"自然－物理",scope:"摩擦力",q:"物體在水平面上向右滑動時，摩擦力的方向通常是？",options:["向右","向左","向上","向下"],answer:1,explain:"摩擦力阻礙相對運動，方向與滑動方向相反。"},
+    {unit:"自然－生物",scope:"生態系與食物鏈",q:"生態系中能自行製造養分的生物稱為？",options:["生產者","消費者","分解者","寄生者"],answer:0,explain:"綠色植物等為生產者。"},
+    {unit:"自然－地科",scope:"地球自轉與晝夜",q:"晝夜交替的主要原因是？",options:["地球公轉","地球自轉","月球公轉","太陽自轉"],answer:1,explain:"地球自轉造成晝夜交替。"},
+    {unit:"自然－生物",scope:"細胞構造",q:"植物細胞有、動物細胞沒有的構造是？",options:["細胞壁","細胞核","細胞質","細胞膜"],answer:0,explain:"植物細胞具有細胞壁。"},
+    {unit:"自然－生物",scope:"消化系統",q:"澱粉初步分解的部位是？",options:["胃","口腔","小腸","肝臟"],answer:1,explain:"唾液中的澱粉酶在口腔初步分解澱粉。"},
+    {unit:"自然－物理",scope:"牛頓第二運動定律",q:"質量 $2\\ \\text{kg}$ 的物體加速度為 $3\\ \\text{m/s}^2$，所受合力是？",options:["$3\\ \\text{N}$","$5\\ \\text{N}$","$6\\ \\text{N}$","$12\\ \\text{N}$"],answer:2,explain:"合力為 $2\\times3=6\\ \\text{N}$。"},
+    {unit:"自然－物理",scope:"歐姆定律與電路",q:"電流 $2\\ \\text{A}$ 通過 $5\\ \\Omega$ 的電阻，電壓是？",options:["$5\\ \\text{V}$","$10\\ \\text{V}$","$2.5\\ \\text{V}$","$25\\ \\text{V}$"],answer:1,explain:"電壓為 $2\\times5=10\\ \\text{V}$。"},
+    {unit:"自然－理化",scope:"化學式與原子數",q:"化學式 $H_2SO_4$ 中，H 的原子數是？",options:["$2$","$1$","$4$","$7$"],answer:0,explain:"H 的下標為 $2$。"},
+    {unit:"自然－理化",scope:"酸鹼指示劑",q:"藍色石蕊試紙遇到酸性溶液會變成？",options:["藍色","綠色","無色","紅色"],answer:3,explain:"石蕊遇酸變紅。"},
+    {unit:"自然－物理",scope:"熱的傳播",q:"下列何者傳熱最快？",options:["木材","銅","塑膠","保麗龍"],answer:1,explain:"金屬銅是良好的熱傳導體。"},
+    {unit:"自然－物理",scope:"平面鏡成像",q:"物體在平面鏡中成像的大小是？",options:["放大","縮小","與物體大小相等","倒立放大"],answer:2,explain:"平面鏡成正立、等大的像。"},
+    {unit:"自然－物理",scope:"聲音的傳播",q:"聲音在真空中？",options:["不能傳播","傳播最快","只能傳高音","只能傳低音"],answer:0,explain:"聲音傳播需要介質。"},
+    {unit:"自然－地科",scope:"月相變化",q:"月相變化的週期約為？",options:["$7$ 天","$29.5$ 天","$90$ 天","$365$ 天"],answer:1,explain:"朔望月約為 $29.5$ 天。"},
+    {unit:"自然－地科",scope:"地震規模與震度",q:"地震「規模」表示的是？",options:["各地搖晃程度","災害損失金額","地震釋放的能量大小","震央位置"],answer:2,explain:"規模反映地震釋放的能量。"},
+    {unit:"自然－生物",scope:"生態系與食物鏈",q:"食物鏈「草 → 蚱蜢 → 青蛙」中，青蛙是？",options:["生產者","次級消費者","初級消費者","分解者"],answer:1,explain:"青蛙捕食初級消費者蚱蜢，為次級消費者。"},
+    {unit:"自然－理化",scope:"質量守恆定律",q:"化學反應後，生成物的總質量？",options:["等於反應前總質量","大於反應前總質量","小於反應前總質量","必為零"],answer:0,explain:"化學反應遵守質量守恆定律。"},
+    {unit:"自然－物理",scope:"浮力與密度",q:"密度小於水的物體放入水中，通常會？",options:["沉入水底","溶解消失","質量變大","浮在水面"],answer:3,explain:"密度小於水者可浮於水面。"},
+    {unit:"自然－生物遺傳",scope:"細胞核與遺傳物質",q:"細胞中遺傳物質主要位於？",options:["細胞壁","液胞","細胞核","葉綠體"],answer:2,explain:"染色體位於細胞核內。"}
+  ]},
+  writing:{name:"寫作測驗",minutes:50,questions:[]}
+};
+
+// v2（2026-12-20）：依本週弱點加重（國文字形/文言文、英文生活字彙/地點介系詞、自然地球自轉/歐姆定律、社會臺灣地質與板塊）、補 v1 未考範圍，難易度每科普通5/中等12/困難5/挑戰3。
+const PAPERS_V2 = {
+  chinese:{name:"國文",minutes:40,questions:[
+    {unit:"國文－字形",scope:"字形",diff:"中等",q:"下列文句，何者用字完全正確？",options:["他努力「辨」別消息的真偽。","雙方在台上激烈「辨」論。","他急著為自己「辨」護。","花「辨」片片飄落在水面上。"],answer:0,explain:"「辨」是分辨、辨別；花瓣用「瓣」，辯論、辯護用「辯」。三字同音，須依字義選字：辨別真偽用「辨」才正確。"},
+    {unit:"國文－字形",scope:"字形",diff:"普通",q:"下列成語，何者有錯字？",options:["一絲不苟","按部就班","名列前矛","川流不息"],answer:2,explain:"「名列前茅」的「茅」指古代軍隊前導所持的茅旌，寫成「矛」（武器）是常見錯字；其餘三者用字皆正確。"},
+    {unit:"國文－字形",scope:"字形",diff:"困難",q:"下列文句「」中的字，何者使用正確？",options:["兩人關係若「既」若離。","他「既」刻出發，趕往車站。","事情「即」已發生，只能面對。","一言「既」出，駟馬難追。"],answer:3,explain:"「既」表示已經，「即」表示立刻、靠近。既刻應作「即刻」、即已應作「既已」、若既若離應作「若即若離」；「一言既出」指話已經說出，用「既」正確。"},
+    {unit:"國文－字形",scope:"字形",diff:"中等",q:"下列文句「」中的字，何者使用正確？",options:["教練鼓「厲」選手不要放棄。","這次失敗後，他決定再接再「厲」。","老師嚴「勵」斥責作弊的行為。","他勉「厲」自己每天早起。"],answer:1,explain:"「勵」是勉勵、鼓勵，如鼓勵、勉勵；「厲」是嚴厲、磨礪，如嚴厲、再接再厲（繼續磨礪自己）。故只有再接再「厲」正確。"},
+    {unit:"國文－文言文",scope:"文言文",diff:"中等",q:"「送孟浩然之廣陵」一句中，「之」的意思是？",options:["這","的","到、往","他"],answer:2,explain:"此處「之」作動詞用，意為到、往（送孟浩然到廣陵）。「之」也可作助詞「的」或代詞「他」，須依句中位置與詞性判斷。"},
+    {unit:"國文－文言文",scope:"文言文",diff:"中等",q:"「棄甲曳兵而走」一句中，「走」的意思是？",options:["敗逃","跑步運動","離開家鄉","慢慢走路"],answer:0,explain:"古文「走」常指跑、逃跑，與現代「走路」不同；丟棄盔甲、拖著兵器而「走」，是戰敗逃跑之意，不是散步或運動。"},
+    {unit:"國文－文言文",scope:"文言文",diff:"中等",q:"「天時不如地利，地利不如人和」最強調的是？",options:["地形比人心重要","人心團結最重要","武器精良最重要","天氣決定一切"],answer:1,explain:"句子以「不如」層層比較：天時、地利都不如人和，強調人心團結。並非說天時、地利不重要，而是三者相較，人和最關鍵。"},
+    {unit:"國文－文言文",scope:"文言文",diff:"困難",q:"閱讀短文：「或問：『何以知人？』曰：『聽其言，觀其行。言善而行不至者，未可信也。』」這段話的主旨是？",options:["行動比言語重要，不必聽人說話","不要相信任何人","說話好聽的人最可信","判斷一個人要同時看言與行"],answer:3,explain:"「聽其言，觀其行」是言行並看；只說好話卻做不到的人不可信。主旨不是全盤不信人，也不是只看行動而完全不聽言。"},
+    {unit:"國文－文言文",scope:"文言文",diff:"挑戰",q:"「己欲立而立人，己欲達而達人」與下列何者意思最接近？",options:["自己不想要的，不要強加給別人","先成就別人，自己最後再成功","先求自己成功，不必管別人","自己想站得住，也主動幫助別人站得住"],answer:3,explain:"「立人、達人」是主動成就他人，屬積極的推己及人；「己所不欲，勿施於人」是不強加，屬消極面，兩者方向不同，不可混為一談。"},
+    {unit:"國文－古詩詞賞析",scope:"古詩詞賞析",diff:"中等",q:"杜甫〈春望〉：「國破山河在，城春草木深。感時花濺淚，恨別鳥驚心。」詩人抒發的情感是？",options:["春遊的喜悅","憂國傷時、思念家人","歸隱田園的自在","登高望遠的豪情"],answer:1,explain:"國家殘破、感時恨別，連花鳥都觸動淚與驚心，是憂國傷時與離別之痛，不是賞春的喜悅。"},
+    {unit:"國文－古詩詞賞析",scope:"古詩詞賞析",diff:"困難",q:"下列古典詩詞意象與象徵的配對，何者錯誤？",options:["菊花—富貴榮華","杜鵑—哀傷","折柳—離別","鴻雁—音訊、思鄉"],answer:0,explain:"菊花象徵隱逸、高潔（如陶淵明），富貴榮華是牡丹的象徵；柳表離別、雁表音訊思鄉、杜鵑表哀傷，皆為常見意象。"},
+    {unit:"國文－白話文閱讀理解",scope:"白話文閱讀理解",diff:"中等",q:"閱讀短文：「圖書館延長開放到晚上九點，借閱量卻沒有增加。調查發現，多數學生根本不知道新時間，也有人反映想借的書常被借走。」這段文字主要說明？",options:["圖書館應該提早關門","延長開放時間毫無意義","服務要讓使用者知道，也要符合實際需求","學生都不喜歡閱讀"],answer:2,explain:"問題在宣傳不足與書量不符合需求，說明服務須兼顧告知與需求；不能推論學生不愛閱讀或延長開放毫無意義。"},
+    {unit:"國文－白話文閱讀理解",scope:"白話文閱讀理解",diff:"困難",q:"下列句子，何者屬於作者的「意見」而非「事實」？",options:["去年借閱人次比前年增加一成。","我認為學校應優先添購學生最想借的書。","圖書館每週一休館。","本校圖書館藏書約三萬冊。"],answer:1,explain:"藏書量、借閱人次、休館日都可查證，屬事實；「應優先添購」是作者的主張與價值判斷，屬意見。"},
+    {unit:"國文－書信與應用文",scope:"書信與應用文",diff:"普通",q:"撰寫遺失啟事時，最應該包含下列何者？",options:["遺失者的考試成績","對拾獲者的批評","遺失者的星座","遺失物品、時間地點與聯絡方式"],answer:3,explain:"啟事的目的在協尋，須寫清遺失物品、時間地點與聯絡方式，讀者才能幫忙；星座、成績與目的無關。"},
+    {unit:"國文－書信與應用文",scope:"書信與應用文",diff:"中等",q:"寫信給師長時，下列提稱語與結尾敬語的搭配，何者恰當？",options:["慈鑒—敬請教安","膝下—敬請教安","道鑒—敬請教安","如晤—順頌時祺"],answer:2,explain:"提稱語須依對象：師長用「道鑒」，父母用「膝下、慈鑒」，平輩朋友用「如晤」。對師長結尾用「敬請教安」恰當。"},
+    {unit:"國文－造字法則",scope:"造字法則",diff:"中等",q:"下列何者是形聲字？",options:["清","日","休","本"],answer:0,explain:"「清」由形符「氵」表義、聲符「青」表音，是形聲字；「休」是會意、「本」是指事、「日」是象形。"},
+    {unit:"國文－造字法則",scope:"造字法則",diff:"中等",q:"「本」字在「木」下加一橫指出樹根，屬指事字。下列何者與「本」造字法則相同？",options:["刃","江","山","林"],answer:0,explain:"「刃」在「刀」上加一點指出刀口，與「本」同為指事；「林」是會意、「江」是形聲、「山」是象形。"},
+    {unit:"國文－詞性辨識",scope:"詞性辨識",diff:"中等",q:"「他畫了一幅畫」一句中，兩個「畫」的詞性依序是？",options:["形容詞、名詞","動詞、副詞","名詞、動詞","動詞、名詞"],answer:3,explain:"第一個「畫」是動作（畫圖），作動詞；第二個「畫」是作品（一幅畫），作名詞。同字在句中位置不同，詞性也不同。"},
+    {unit:"國文－詞性辨識",scope:"詞性辨識",diff:"挑戰",q:"「他好高興」一句中「好」的詞性，與下列何者相同？",options:["這道菜很好吃。","好大一棵樹！","這是一本好書。","閱讀是他的愛好。"],answer:1,explain:"「好高興」的「好」表程度，作副詞；「好大一棵樹」的「好」同樣表程度。好書、好吃的「好」是形容詞，愛好的「好」是名詞。"},
+    {unit:"國文－文學常識",scope:"文學常識",diff:"普通",q:"〈背影〉一文的作者是？",options:["老舍","魯迅","朱自清","冰心"],answer:2,explain:"〈背影〉為朱自清寫父親送別的散文名篇；魯迅、冰心、老舍雖同為現代作家，但非此文作者。"},
+    {unit:"國文－文學常識",scope:"文學常識",diff:"普通",q:"關於七言絕句，下列敘述何者正確？",options:["句數不限，每句七字","共八句，每句七字","共四句，每句七字","共四句，每句五字"],answer:2,explain:"絕句四句、律詩八句；七言指每句七字。故七言絕句共四句、每句七字，全詩二十八字。"},
+    {unit:"國文－修辭",scope:"修辭",diff:"中等",q:"「巾幗不讓鬚眉」一句中，以「巾幗」代女子、「鬚眉」代男子，使用的修辭是？",options:["擬人","借代","誇飾","比喻"],answer:1,explain:"借用與本體相關的事物（頭巾、鬍鬚眉毛）代替本體，屬借代；比喻須有喻體與相似點，兩者不可混淆。"},
+    {unit:"國文－成語運用",scope:"成語運用",diff:"困難",q:"下列成語的使用，何者恰當？",options:["他對警告不以為意，立刻改正錯誤。","他首當其衝，第一個報名參加比賽。","這則消息空穴來風，毫無根據。","他對批評不以為然，認為自己並沒有錯。"],answer:3,explain:"「不以為然」是不認為正確，與「認為自己沒錯」相符。首當其衝指首先受到攻擊、空穴來風指事出有因、不以為意指不在意，三者皆誤用。"},
+    {unit:"國文－字音",scope:"字音",diff:"普通",q:"下列「強」字的讀音，何者與其他三者不同？",options:["「強」壯","「強」求","勉「強」","「強」迫"],answer:0,explain:"勉強、強迫、強求的「強」讀ㄑㄧㄤˇ（勉力、硬要之意）；強壯的「強」讀ㄑㄧㄤˊ（強健之意）。"},
+    {unit:"國文－閱讀推論",scope:"閱讀推論",diff:"挑戰",q:"某校調查發現：每天閱讀三十分鐘以上的學生，國文平均分數較高。下列推論何者最恰當？",options:["閱讀造成國文分數提高，已獲證明","閱讀與國文分數有關聯，但不能就此斷定因果","不閱讀的學生國文一定不及格","閱讀時間越長，分數必定越高"],answer:1,explain:"調查只顯示兩者同時出現（相關），可能還有其他因素，不能直接斷定因果；「一定、必定」也屬過度推論。"},
+  ]},
+  english:{name:"英文",minutes:40,questions:[
+    {unit:"英文－生活字彙",scope:"生活字彙",diff:"中等",q:"Can I ______ your pen? I will give it back to you after class.",options:["borrow","rent","keep","lend"],answer:0,explain:"borrow 是向別人借入，lend 是借給別人；說話者要向對方借筆並歸還，應用 borrow。"},
+    {unit:"英文－生活字彙",scope:"生活字彙",diff:"普通",q:"After I paid for the bread, the clerk gave me a ______.",options:["recipe","report","receipt","repeat"],answer:2,explain:"receipt 是收據；recipe 是食譜，兩字外形相近但意思完全不同，付款後拿到的是收據。"},
+    {unit:"英文－生活字彙",scope:"生活字彙",diff:"困難",q:"The milk is in ______ 3, between the juice and the eggs. You can find it there.",options:["cashier","basket","counter","aisle"],answer:3,explain:"aisle 是超市貨架之間的走道（第3走道）；counter 是櫃檯、cashier 是收銀員、basket 是籃子，都不能用來標示牛奶的位置。"},
+    {unit:"英文－生活字彙",scope:"生活字彙",diff:"中等",q:"I have a dentist ______ at three o'clock this afternoon, so I can't play basketball with you.",options:["meeting","appointment","schedule","date"],answer:1,explain:"看牙醫的預約用 appointment；date 偏約會或日期、meeting 偏多人會議、schedule 是行程表本身，都不合此句。"},
+    {unit:"英文－地點介系詞",scope:"地點介系詞",diff:"普通",q:"The bookstore is ______ the bank and the post office.",options:["under","behind","between","among"],answer:2,explain:"between 用於兩者之間（銀行與郵局兩棟建築）；among 用於三者以上的群體之中。"},
+    {unit:"英文－地點介系詞",scope:"地點介系詞",diff:"中等",q:"She sat ______ her classmates and talked happily with them during the break.",options:["among","across","through","between"],answer:0,explain:"classmates 是多人的群體，要用 among；between 通常指兩者（或界線明確的兩方）之間。"},
+    {unit:"英文－地點介系詞",scope:"地點介系詞",diff:"困難",q:"They walked ______ the long tunnel and finally saw the light at the other end.",options:["across","through","over","along"],answer:1,explain:"through 表示穿過有內部空間的地方（如隧道、森林）；across 是橫越平面（如馬路、橋面），不可混用。"},
+    {unit:"英文－現在進行式",scope:"現在進行式",diff:"中等",q:"Look! It ______ outside now, but it seldom rains here in winter.",options:["rained","will rain","rains","is raining"],answer:3,explain:"Look 與 now 表示正在發生，用現在進行式 is raining；後半句 seldom 才是習慣，用簡單式，兩者對比正是本題關鍵。"},
+    {unit:"英文－未來式",scope:"未來式",diff:"中等",q:"I promise I ______ you with your homework tonight. Don't worry.",options:["am helping yesterday","help","helped","will help"],answer:3,explain:"promise（承諾）當下做出的決定用 will；helped 是過去式，am helping yesterday 時間矛盾。"},
+    {unit:"英文－疑問詞",scope:"疑問詞",diff:"普通",q:"A: ______ do you exercise? B: Twice a week.",options:["How far","How often","How much","How old"],answer:1,explain:"回答 Twice a week 是頻率，問句用 How often；How much 問數量或價錢、How far 問距離。"},
+    {unit:"英文－祈使句",scope:"祈使句",diff:"普通",q:"______ late for class again, or you will miss the quiz.",options:["Don't be","Be not","No be","Not be"],answer:0,explain:"否定祈使句用 Don't + 原形動詞：Don't be late。其餘寫法皆不合英文句型。"},
+    {unit:"英文－所有格",scope:"所有格",diff:"中等",q:"This umbrella is ______, not yours. I bought it yesterday.",options:["my","me","mine","I"],answer:2,explain:"mine 是所有格代名詞，可單獨作主詞補語（是我的）；my 後面必須接名詞，不能單獨使用。"},
+    {unit:"英文－頻率副詞",scope:"頻率副詞",diff:"中等",q:"He ______ eats out, only about once a year. He usually cooks at home.",options:["usually","seldom","always","often"],answer:1,explain:"一年才一次是「很少」，用 seldom；always、often、usually 頻率都高，與 once a year 矛盾。"},
+    {unit:"英文－there is/are 句型",scope:"there is/are 句型",diff:"中等",q:"There ______ some milk and two eggs in the refrigerator.",options:["are","have","has","is"],answer:3,explain:"there is/are 依最接近的主詞決定：some milk 是不可數名詞，用 is；不可因後面的 two eggs 而用 are。"},
+    {unit:"英文－告示閱讀",scope:"告示閱讀",diff:"中等",q:"Library Notice: No food or drinks. You can borrow books for 14 days. You can renew your books online, but you must return them on time. Late books cost NT$5 a day.<br>What can readers do online?",options:["Borrow food","Eat and drink","Renew their books","Pay NT$5"],answer:2,explain:"告示明寫 You can renew your books online（可線上續借）；館內禁止飲食，逾期才需付費。"},
+    {unit:"英文－閱讀推論",scope:"閱讀推論",diff:"困難",q:"Library Notice: No food or drinks. You can borrow books for 14 days. You can renew your books online, but you must return them on time. Late books cost NT$5 a day.<br>If Amy returns a book three days late, how much must she pay?",options:["NT$15","NT$14","NT$5","NT$10"],answer:0,explain:"逾期每天 NT$5，三天共 5×3＝NT$15；14 是借閱天數，不是罰款金額。"},
+    {unit:"英文－現在完成式",scope:"現在完成式",diff:"困難",q:"She has lived in Tainan ______ 2020, so she knows the city very well.",options:["since","from","at","for"],answer:0,explain:"since 後接時間點（2020），for 後接一段時間（如 for five years）；現在完成式表持續至今，不可用 from 或 at。"},
+    {unit:"英文－被動語態",scope:"被動語態",diff:"困難",q:"The bridge ______ in 1990, and it is still strong today.",options:["builds","is building","built","was built"],answer:3,explain:"橋是被建造的，且時間在 1990 年，用過去被動 was built；built 是主動過去式，主詞不合。"},
+    {unit:"英文－關係代名詞",scope:"關係代名詞",diff:"挑戰",q:"The book ______ cover is red is mine. Please give it back to me.",options:["who","whose","whom","which"],answer:1,explain:"cover 是書的封面，表所有關係用 whose（其封面）；which、who、whom 都不能表示所有。"},
+    {unit:"英文－條件句",scope:"條件句",diff:"挑戰",q:"If it ______ tomorrow, we will cancel the picnic.",options:["is rain","will rain","rains","rained yesterday"],answer:2,explain:"if 引導的條件子句表未來時用現在簡單式（rains），主句才用 will；if 子句不可用 will rain。"},
+    {unit:"英文－形容詞比較級",scope:"形容詞比較級",diff:"挑戰",q:"The more you practice speaking English, ______ you will become.",options:["best","the bester","the better","more better"],answer:2,explain:"「越……越……」句型為 the + 比較級, the + 比較級；better 已是比較級，不可再加 more，也沒有 bester 這個字。"},
+    {unit:"英文－情態助動詞",scope:"情態助動詞",diff:"中等",q:"You ______ bring an umbrella today. It is sunny, but you can if you want to.",options:["mustn't","don't have to","can't","shouldn't"],answer:1,explain:"don't have to 是「不必」（可以帶也可以不帶）；mustn't 是「禁止、不准」，與「想帶也可以」矛盾。"},
+    {unit:"英文－讓步連接詞",scope:"讓步連接詞",diff:"中等",q:"______ he was very tired, he still finished his homework before bed.",options:["So","But","Because","Although"],answer:3,explain:"累卻仍完成作業是讓步轉折，用 Although；Because 表原因、So 表結果，邏輯都不合。"},
+    {unit:"英文－不可數名詞數量詞",scope:"不可數名詞數量詞",diff:"普通",q:"How ______ water do you drink every day?",options:["much","few","several","many"],answer:0,explain:"water 是不可數名詞，問量用 How much；many、few、several 用於可數名詞。"},
+    {unit:"英文－購物對話",scope:"購物對話",diff:"中等",q:"A: The shirt is NT$450, but today it is NT$50 off. B: Here is NT$1,000. A: Here is your change, ______.",options:["NT$550","NT$600","NT$500","NT$450"],answer:1,explain:"先扣折扣：450－50＝400 元；付 1000 元找零 1000－400＝600 元。若忘記折扣會誤算成 550 元。"},
+  ]},
+  math:{name:"數學",minutes:50,questions:[
+    {unit:"數學－整數運算",scope:"整數運算",diff:"普通",q:"$(-3)^2-(-2)^3=$？",options:["$17$","$-17$","$5$","$1$"],answer:0,explain:"$(-3)^2=9$，$(-2)^3=-8$，故 $9-(-8)=17$。注意負數的偶次方為正、奇次方為負。"},
+    {unit:"數學－絕對值",scope:"絕對值",diff:"普通",q:"若 $|x-2|=5$，則所有可能的 $x$ 值之和是？",options:["$-3$","$10$","$4$","$7$"],answer:2,explain:"$x-2=5$ 或 $x-2=-5$，得 $x=7$ 或 $x=-3$，和為 $4$。絕對值方程式通常有兩個解，不可只取一個。"},
+    {unit:"數學－座標與距離",scope:"座標與距離",diff:"普通",q:"座標平面上 $A(-2,3)$、$B(4,3)$，則 $\\overline{AB}$ 的長度是？",options:["$8$","$\\sqrt{40}$","$2$","$6$"],answer:3,explain:"兩點 $y$ 座標相同，距離為 $x$ 座標差的絕對值 $|4-(-2)|=6$。"},
+    {unit:"數學－三角形內角",scope:"三角形內角",diff:"普通",q:"三角形兩內角分別為 $55^\\circ$ 與 $65^\\circ$，第三個內角是？",options:["$50^\\circ$","$60^\\circ$","$70^\\circ$","$120^\\circ$"],answer:1,explain:"內角和 $180^\\circ$，第三角為 $180-55-65=60^\\circ$。"},
+    {unit:"數學－科學記號",scope:"科學記號",diff:"中等",q:"$0.000045$ 以科學記號表示是？",options:["$0.45\\times10^{-4}$","$45\\times10^{-6}$","$4.5\\times10^{-5}$","$4.5\\times10^{5}$"],answer:2,explain:"科學記號須寫成 $a\\times10^n$ 且 $1\\le a<10$。$45\\times10^{-6}$ 數值相等但 $a=45$ 不合規定；正確為 $4.5\\times10^{-5}$。"},
+    {unit:"數學－多項式運算",scope:"多項式運算",diff:"中等",q:"$(3x^2-2x+1)-(x^2+5x-4)=$？",options:["$2x^2-7x+5$","$4x^2-7x+5$","$2x^2-7x-3$","$2x^2+3x-3$"],answer:0,explain:"減去括號時每一項都要變號：$3x^2-x^2=2x^2$，$-2x-5x=-7x$，$1-(-4)=5$。"},
+    {unit:"數學－二元一次方程式圖形",scope:"二元一次方程式圖形",diff:"中等",q:"直線 $2x+y=6$ 與 $x$ 軸的交點座標是？",options:["$(0,6)$","$(3,0)$","$(6,0)$","$(0,3)$"],answer:1,explain:"與 $x$ 軸交點的 $y=0$，代入得 $2x=6$，$x=3$，交點為 $(3,0)$；$(0,6)$ 是與 $y$ 軸的交點，勿混淆。"},
+    {unit:"數學－等比數列",scope:"等比數列",diff:"中等",q:"等比數列 $3,6,12,24,\\ldots$ 的第 $6$ 項是？",options:["$192$","$48$","$72$","$96$"],answer:3,explain:"公比為 $2$，第 $6$ 項為 $3\\times2^{5}=96$。指數是項數減一，不可直接用 $2^6$。"},
+    {unit:"數學－全等三角形",scope:"全等三角形",diff:"中等",q:"下列哪一組條件「不足以」保證兩個三角形全等？",options:["兩角及其夾邊對應相等（ASA）","三邊對應相等（SSS）","兩邊及其夾角對應相等（SAS）","兩邊及其中一邊的對角對應相等（SSA）"],answer:3,explain:"SSA 可能對應到兩個不同三角形，不能保證全等；SSS、SAS、ASA（及 AAS）才是全等判定條件。"},
+    {unit:"數學－三角形外角定理",scope:"三角形外角定理",diff:"普通",q:"三角形的一個外角為 $120^\\circ$，與它不相鄰的一個內角為 $50^\\circ$，則另一個不相鄰內角是？",options:["$60^\\circ$","$70^\\circ$","$170^\\circ$","$50^\\circ$"],answer:1,explain:"外角等於兩個不相鄰內角的和，故另一內角為 $120-50=70^\\circ$。"},
+    {unit:"數學－因式分解",scope:"因式分解",diff:"中等",q:"$x^2-5x+6$ 因式分解為？",options:["$(x-2)(x-3)$","$(x+2)(x+3)$","$(x-5)(x+1)$","$(x-1)(x-6)$"],answer:0,explain:"找兩數乘積為 $6$、和為 $-5$，即 $-2$ 與 $-3$，故為 $(x-2)(x-3)$。"},
+    {unit:"數學－乘法公式",scope:"乘法公式",diff:"中等",q:"利用乘法公式計算 $102^2$，結果是？",options:["$10400$","$10004$","$10404$","$10204$"],answer:2,explain:"$102^2=(100+2)^2=10000+2\\times100\\times2+4=10404$。中間項 $2ab$ 不可漏掉。"},
+    {unit:"數學－一元一次不等式",scope:"一元一次不等式",diff:"中等",q:"解不等式 $-2x>6$，得？",options:["$x>-3$","$x<-3$","$x>3$","$x<3$"],answer:1,explain:"兩邊同除以負數 $-2$，不等號方向要改變：$x<-3$。忘記變號是最常見的錯誤。"},
+    {unit:"數學－二元一次聯立方程式",scope:"二元一次聯立方程式",diff:"中等",q:"買 $2$ 張全票與 $1$ 張半票共 $500$ 元，買 $1$ 張全票與 $2$ 張半票共 $400$ 元。則一張全票多少元？",options:["$250$ 元","$300$ 元","$150$ 元","$200$ 元"],answer:3,explain:"設全票 $x$ 元、半票 $y$ 元：$2x+y=500$，$x+2y=400$，解得 $x=200$，$y=100$。"},
+    {unit:"數學－等差數列",scope:"等差數列",diff:"中等",q:"等差數列首項為 $5$、公差為 $3$，第 $10$ 項是？",options:["$50$","$29$","$32$","$35$"],answer:2,explain:"第 $10$ 項為 $5+(10-1)\\times3=32$。要加的是 $9$ 個公差，不是 $10$ 個。"},
+    {unit:"數學－平方根",scope:"平方根",diff:"中等",q:"$\\sqrt{9}+\\sqrt{16}=$？",options:["$7$","$25$","$\\sqrt{25}$","$5$"],answer:0,explain:"$\\sqrt{9}=3$，$\\sqrt{16}=4$，和為 $7$。根號不能直接相加：$\\sqrt{9}+\\sqrt{16}\\ne\\sqrt{25}$。"},
+    {unit:"數學－比例",scope:"比例",diff:"中等",q:"$y$ 與 $x$ 成正比，當 $x=4$ 時 $y=12$；當 $x=7$ 時，$y=$？",options:["$21$","$28$","$15$","$19$"],answer:0,explain:"正比關係 $y=3x$，故 $x=7$ 時 $y=21$。正比是倍數關係，不是每次加固定數。"},
+    {unit:"數學－多項式運算",scope:"多項式運算",diff:"困難",q:"多項式 $x^2+3x+5$ 除以 $x+1$，所得餘式是？",options:["$5$","$9$","$1$","$3$"],answer:3,explain:"餘式定理：餘式等於代入 $x=-1$ 的值，$1-3+5=3$。也可長除法得商 $x+2$、餘 $3$。"},
+    {unit:"數學－等比數列",scope:"等比數列",diff:"困難",q:"$2+4+8+16+32+64=$？",options:["$124$","$126$","$128$","$64$"],answer:1,explain:"等比級數和為 $2\\times(2^6-1)/(2-1)=126$，也可逐項相加驗證。"},
+    {unit:"數學－圓的性質",scope:"圓的性質",diff:"困難",q:"圓 $O$ 中，圓心角 $\\angle AOB=80^\\circ$，點 $C$ 在圓上且與 $A$、$B$ 所對的弧相同，則圓周角 $\\angle ACB=$？",options:["$20^\\circ$","$80^\\circ$","$40^\\circ$","$160^\\circ$"],answer:2,explain:"同弧所對的圓周角是圓心角的一半，故為 $40^\\circ$，不可直接等於圓心角。"},
+    {unit:"數學－統計圖表",scope:"統計圖表",diff:"困難",q:"某班 $40$ 人，圓形圖顯示喜歡籃球者占 $25\\%$，喜歡足球者占 $15\\%$。下列敘述何者正確？",options:["無法算出人數","喜歡籃球者有 $25$ 人","喜歡籃球者比足球者多 $4$ 人","喜歡足球者有 $15$ 人"],answer:2,explain:"籃球 $40\\times25\\%=10$ 人，足球 $40\\times15\\%=6$ 人，相差 $4$ 人。百分比不是人數，須乘以總人數。"},
+    {unit:"數學－畢氏定理",scope:"畢氏定理",diff:"困難",q:"直角三角形的斜邊為 $13$、一股為 $5$，則此三角形面積是？",options:["$65$","$30$","$32.5$","$60$"],answer:1,explain:"另一股為 $\\sqrt{13^2-5^2}=12$，面積為 $5\\times12\\div2=30$。面積要用兩股相乘，不可用斜邊。"},
+    {unit:"數學－一元二次方程式",scope:"一元二次方程式",diff:"挑戰",q:"若 $x^2-6x+k=0$ 有兩個相等的實根，則 $k=$？",options:["$-9$","$36$","$6$","$9$"],answer:3,explain:"兩相等實根表示判別式 $36-4k=0$，得 $k=9$；此時方程式為 $(x-3)^2=0$。"},
+    {unit:"數學－一次函數",scope:"一次函數",diff:"挑戰",q:"一次函數 $f(x)$ 滿足 $f(2)=5$、$f(5)=11$，則 $f(0)=$？",options:["$1$","$2$","$3$","$0$"],answer:0,explain:"斜率為 $(11-5)/(5-2)=2$，設 $f(x)=2x+b$，代入 $f(2)=5$ 得 $b=1$，故 $f(0)=1$。"},
+    {unit:"數學－乘法公式",scope:"乘法公式",diff:"挑戰",q:"已知 $a+b=5$、$ab=6$，則 $a^2+b^2=$？",options:["$37$","$13$","$19$","$25$"],answer:1,explain:"$a^2+b^2=(a+b)^2-2ab=25-12=13$。不可直接把 $(a+b)^2$ 當作 $a^2+b^2$。"},
+  ]},
+  social:{name:"社會",minutes:40,questions:[
+    {unit:"社會－臺灣地質與板塊",scope:"臺灣地質與板塊",diff:"中等",q:"臺灣位於哪兩個板塊的交界帶上，因此地震頻繁？",options:["歐亞板塊與菲律賓海板塊","歐亞板塊與太平洋板塊","菲律賓海板塊與印度板塊","太平洋板塊與印度板塊"],answer:0,explain:"臺灣位於歐亞板塊與菲律賓海板塊交界，板塊擠壓使地殼變動頻繁、地震多。"},
+    {unit:"社會－臺灣地質與板塊",scope:"臺灣地質與板塊",diff:"困難",q:"花東縱谷是板塊的縫合帶，其東西兩側的地質與地形明顯不同。下列推論何者最合理？",options:["縱谷兩側高度相同","縱谷兩側屬於同一個板塊","縱谷西側與東側分屬不同板塊系統","縱谷是河川沖積形成的平原，與板塊無關"],answer:2,explain:"花東縱谷西側屬歐亞板塊的中央山脈、東側屬菲律賓海板塊的海岸山脈，縫合帶兩側地質不同，正是板塊交界的證據。"},
+    {unit:"社會－臺灣地質與板塊",scope:"臺灣地質與板塊",diff:"中等",q:"臺灣中央山脈持續隆起的主要原因是？",options:["板塊張裂使地殼拉開","河川堆積使山脈長高","海水侵蝕使山脈上升","板塊互相擠壓的造山運動"],answer:3,explain:"菲律賓海板塊推擠歐亞板塊，擠壓使岩層褶皺隆起成山；張裂會形成裂谷，與臺灣造山情形相反。"},
+    {unit:"社會－臺灣地質與板塊",scope:"臺灣地質與板塊",diff:"挑戰",q:"關於地震規模與震度，下列敘述何者正確？",options:["震度表示地震釋放的總能量","同一地震規模只有一個，各地測得的震度可能不同","規模越大，每個地方的震度必定相同","規模表示各地搖晃的程度"],answer:1,explain:"規模反映地震釋放能量，一次地震只有一個規模；震度是各地實際搖晃程度，隨距離與地質而不同。兩者不可混淆。"},
+    {unit:"社會－世界地理",scope:"世界地理",diff:"中等",q:"赤道附近地區全年高溫多雨，主要原因是？",options:["海拔較高","受季風影響","太陽直射機會多，對流旺盛","洋流帶來大量水氣"],answer:2,explain:"赤道附近太陽幾乎直射、全年高溫，空氣對流旺盛而多雨，形成熱帶雨林氣候。"},
+    {unit:"社會－中國地理－氣候與地形",scope:"中國地理－氣候與地形",diff:"中等",q:"中國地勢大致呈現何種分布，並影響河川流向？",options:["西高東低，河川多向東流","南高北低，河川多向北流","四周高中央低，河川向中央流","東高西低，河川多向西流"],answer:0,explain:"中國地勢西高東低、呈三級階梯，長江、黃河等大河多由西向東流入海洋。"},
+    {unit:"社會－世界史－近代",scope:"世界史－近代",diff:"中等",q:"工業革命最早發生於英國，與下列何者關係最密切？",options:["石油的大量開採","蒸汽機的改良與煤鐵資源","飛機的發明","電腦的普及"],answer:1,explain:"18世紀英國改良蒸汽機並擁有煤、鐵資源，帶動工廠生產；飛機、電腦、石油工業都是更晚的發展。"},
+    {unit:"社會－刑法與少年事件",scope:"刑法與少年事件",diff:"中等",q:"關於少年事件的處理，下列敘述何者最符合我國制度精神？",options:["少年完全不用負任何責任","少年事件都由警察直接處罰","少年犯罪一律比照成人判刑","以保護與輔導少年健全成長為優先"],answer:3,explain:"少年事件處理法以保護、輔導少年為優先，視情形採保護處分等措施；既非一律判刑，也非完全免責。"},
+    {unit:"社會－供給法則",scope:"供給法則",diff:"中等",q:"其他條件不變時，當某商品價格上升，生產者通常會如何反應？",options:["供給量減少","需求量增加","停止生產","供給量增加"],answer:3,explain:"供給法則：價格越高，生產者越願意多生產，供給量增加。注意是「供給量」沿供給曲線變動，不是需求變動。"},
+    {unit:"社會－市場與價格",scope:"市場與價格",diff:"困難",q:"颱風使蔬菜產量大減，其他條件不變時，市場上蔬菜的價格與交易量最可能如何變化？",options:["價格與交易量都不變","價格上升，交易量減少","價格上升，交易量增加","價格下降，交易量減少"],answer:1,explain:"供給減少使供給曲線左移，均衡價格上升、均衡交易量減少。"},
+    {unit:"臺灣原住民族史",scope:"臺灣原住民族史",diff:"普通",q:"關於臺灣原住民族，下列敘述何者正確？",options:["原住民族屬於南島語族，族群多元","原住民族是清代才遷入臺灣","原住民族沒有自己的語言與文化","原住民族只有單一族群"],answer:0,explain:"臺灣原住民族屬南島語族，包含阿美、泰雅、排灣等多個族群，語言文化多元，且早於漢人移入。"},
+    {unit:"社會－臺灣氣候與季風",scope:"臺灣氣候與季風",diff:"中等",q:"冬季時臺灣北部、東北部較常下雨，主要原因是？",options:["梅雨鋒面停滯","西南季風帶來水氣","東北季風迎風面降雨","颱風侵襲"],answer:2,explain:"冬季東北季風吹向臺灣，北部、東北部為迎風面而多雨；西南季風與梅雨、颱風多在夏季。"},
+    {unit:"社會－臺灣人口與都市",scope:"臺灣人口與都市",diff:"困難",q:"某縣市總人口逐年減少，但都市地區人口占全縣比例卻上升。下列推論何者最合理？",options:["都市人口一定增加","人口可能向都市集中，鄉村人口減少更快","全縣人口其實在增加","都市與鄉村人口都增加"],answer:1,explain:"比例上升不代表都市人口絕對增加；可能是鄉村人口流失更快，使都市占比上升。判讀比例時須同時看總量。"},
+    {unit:"社會－臺灣史－日治時期",scope:"臺灣史－日治時期",diff:"中等",q:"日治時期在臺灣修築鐵路、港口等基礎建設，其主要目的為何？",options:["完全為了臺灣人的福利","準備讓臺灣獨立","發展觀光業","服務殖民統治與資源運輸"],answer:3,explain:"殖民政府的建設主要配合統治需要與物產運輸（如糖、米輸往日本），不能只看建設本身而忽略殖民目的。"},
+    {unit:"社會－臺灣史－清領時期",scope:"臺灣史－清領時期",diff:"中等",q:"清代臺灣「一府、二鹿、三艋舺」反映的是？",options:["行政區劃的等級","防禦工事的順序","港口城市依序繁榮發展","原住民族分布"],answer:2,explain:"府城（臺南）、鹿港、艋舺（萬華）先後因港口貿易繁榮，反映清代臺灣商業重心由南向北發展。"},
+    {unit:"社會－中國史－秦漢",scope:"中國史－秦漢",diff:"中等",q:"秦始皇統一後推行郡縣制，與周代分封制最大的不同是？",options:["地方官員由中央任命","諸侯世襲統治地方","地方完全自治","廢除中央政府"],answer:0,explain:"郡縣制下地方首長由皇帝任命、不得世襲，中央集權；分封制則由諸侯世襲治理封地。"},
+    {unit:"社會－中國史－民國建立",scope:"中國史－民國建立",diff:"困難",q:"1911年辛亥革命推翻清朝、建立民國，但其後中國仍出現軍閥割據。下列推論何者最合理？",options:["推翻帝制不等於立即建立統一穩定的政權","軍閥割據是清朝皇帝造成的","民國建立後中國再無戰亂","革命完全失敗，帝制恢復"],answer:0,explain:"辛亥革命結束帝制，但中央權威不足、各省軍閥擁兵自重，說明制度改變與政權穩定是兩回事。"},
+    {unit:"社會－公民基本權利",scope:"公民基本權利",diff:"普通",q:"人民享有言論自由，但若散布不實消息誹謗他人，可能須負法律責任。這說明？",options:["言論自由已被取消","只有政府可以發表言論","自由可以毫無限制","權利的行使不得侵害他人權利"],answer:3,explain:"憲法保障自由，但行使權利不得妨害他人自由；誹謗侵害名譽，須負責任。"},
+    {unit:"社會－地方自治與選舉",scope:"地方自治與選舉",diff:"普通",q:"下列何者是由地方居民直接選舉產生的？",options:["行政院院長","鄉鎮市長","大法官","考試委員"],answer:1,explain:"鄉鎮市長、縣市長、村里長等地方首長由居民選舉；行政院院長由總統任命，大法官與考試委員經提名同意產生。"},
+    {unit:"社會－五權憲法與政府組織",scope:"五權憲法與政府組織",diff:"中等",q:"負責彈劾、糾正政府官員的機關是？",options:["立法院","司法院","監察院","考試院"],answer:2,explain:"監察院行使彈劾、糾正、審計等職權；立法院立法、司法院審判、考試院掌理考試與人事。"},
+    {unit:"社會－選舉原則",scope:"選舉原則",diff:"普通",q:"我國選舉採「無記名投票」，其主要目的是？",options:["減少選票數量","加快開票速度","保障選民自由表達意願，不受壓力","讓候選人知道誰支持他"],answer:2,explain:"無記名使選民不必擔心被追究，保障投票自由；普通、平等、直接、無記名是我國選舉四原則。"},
+    {unit:"社會－消費者保護",scope:"消費者保護",diff:"普通",q:"消費者簽訂定型化契約前，依法享有審閱期，主要目的是？",options:["讓業者修改價格","讓消費者有時間看清契約內容","延長商品保固","免除付款義務"],answer:1,explain:"審閱期讓消費者在簽約前充分了解條款，避免在資訊不足下簽訂不利契約。"},
+    {unit:"社會－機會成本",scope:"機會成本",diff:"挑戰",q:"小安假日只能選一件事：打工賺800元、參加比賽獎金500元、或在家休息（他認為價值300元）。他選擇打工，其機會成本是？",options:["1300元","300元","800元","500元"],answer:3,explain:"機會成本是放棄選項中價值最高者，即比賽的500元；不是所選的800元，也不是把所有放棄選項相加。"},
+    {unit:"社會－需求法則",scope:"需求法則",diff:"困難",q:"某商品本身價格不變，但消費者所得提高後購買量增加。這屬於？",options:["需求增加","供給量增加","需求減少","需求量增加"],answer:0,explain:"價格以外的因素（所得）使整條需求曲線移動，稱需求增加；「需求量」變動專指價格改變造成的沿曲線移動。"},
+    {unit:"社會－河流地形作用",scope:"河流地形作用",diff:"挑戰",q:"河川上游常見V形谷，下游則形成沖積平原，主要原因是？",options:["上游堆積強、下游侵蝕強","上游流速快侵蝕強，下游流速慢堆積強","上下游作用完全相同","與流速無關，只與雨量有關"],answer:1,explain:"上游坡陡流急、侵蝕下切形成V形谷；下游坡緩流慢、泥沙堆積形成沖積平原。"},
+  ]},
+  science:{name:"自然",minutes:50,questions:[
+    {unit:"自然－地球自轉與晝夜",scope:"地球自轉與晝夜",diff:"中等",q:"地球上晝夜交替的主要原因是？",options:["地球自轉","太陽繞地球運行","月球遮住太陽","地球繞太陽公轉"],answer:0,explain:"地球自西向東自轉，使各地輪流面對與背對太陽，形成晝夜交替；公轉影響的是四季，不是晝夜。"},
+    {unit:"自然－地球自轉與晝夜",scope:"地球自轉與晝夜",diff:"中等",q:"在臺灣看到太陽東升西落，是因為？",options:["月球帶動太陽移動","太陽真的繞地球轉","地球由西向東自轉","地球由東向西自轉"],answer:2,explain:"地球由西向東自轉，我們隨地球轉動，看起來太陽由東方升起、西方落下，是相對運動的結果。"},
+    {unit:"自然－地球自轉與晝夜",scope:"地球自轉與晝夜",diff:"困難",q:"同一時刻，位於臺灣東邊的東京通常比臺北更早看到日出，主要原因是？",options:["東京離太陽較近","東京地勢較高","東京緯度較高","地球自轉使東邊地區先轉向太陽"],answer:3,explain:"地球自西向東自轉，經度較東的地區先面對太陽，日出與地方時都較早；與距離太陽遠近無關。"},
+    {unit:"自然－歐姆定律與電路",scope:"歐姆定律與電路",diff:"中等",q:"一電阻為 $3\\ \\Omega$，兩端電壓為 $6\\ \\text{V}$，通過的電流是？",options:["$0.5\\ \\text{A}$","$2\\ \\text{A}$","$9\\ \\text{A}$","$18\\ \\text{A}$"],answer:1,explain:"歐姆定律 $V=IR$，$I=V/R=6/3=2\\ \\text{A}$。"},
+    {unit:"自然－歐姆定律與電路",scope:"歐姆定律與電路",diff:"中等",q:"兩電阻串聯接在電源上，下列敘述何者正確？",options:["總電阻比任一電阻小","電流在較大電阻處較小","通過兩電阻的電流相等","兩電阻兩端電壓必相等"],answer:2,explain:"串聯電路電流處處相等，電壓依電阻大小分配；總電阻為兩電阻之和，比任一電阻大。"},
+    {unit:"自然－歐姆定律與電路",scope:"歐姆定律與電路",diff:"困難",q:"$3\\ \\Omega$ 與 $6\\ \\Omega$ 兩電阻並聯，電源電壓 $6\\ \\text{V}$，則總電流是？",options:["$3\\ \\text{A}$","$0.67\\ \\text{A}$","$1\\ \\text{A}$","$2\\ \\text{A}$"],answer:0,explain:"並聯各支路電壓都是 $6\\ \\text{V}$：電流分別為 $2\\ \\text{A}$ 與 $1\\ \\text{A}$，總電流 $3\\ \\text{A}$。"},
+    {unit:"自然－歐姆定律與電路",scope:"歐姆定律與電路",diff:"挑戰",q:"同材質的電阻絲，長度變為原來的 $2$ 倍、截面積也變為原來的 $2$ 倍，其電阻變為原來的？",options:["$2$ 倍","不變","$1/2$ 倍","$4$ 倍"],answer:1,explain:"電阻與長度成正比、與截面積成反比：長度加倍使電阻加倍，截面積加倍使電阻減半，兩者抵消，電阻不變。"},
+    {unit:"自然－呼吸與循環系統",scope:"呼吸與循環系統",diff:"中等",q:"人體肺泡與微血管之間進行氣體交換時，氧氣的移動方向是？",options:["由肺泡進入氣管","氧氣不移動","由血液進入肺泡","由肺泡進入血液"],answer:3,explain:"吸入的氧氣由肺泡擴散進入血液，供細胞使用；二氧化碳則由血液進入肺泡排出，方向相反。"},
+    {unit:"自然－神經與內分泌系統",scope:"神經與內分泌系統",diff:"中等",q:"飯後血糖上升時，胰臟分泌何種激素幫助降低血糖？",options:["甲狀腺素","生長激素","腎上腺素","胰島素"],answer:3,explain:"胰島素促進細胞吸收與儲存葡萄糖，使血糖下降；腎上腺素反而會使血糖上升以應付緊急狀況。"},
+    {unit:"自然－生殖與遺傳",scope:"生殖與遺傳",diff:"中等",q:"有性生殖的子代通常與親代不完全相同，主要原因是？",options:["親代基因在生殖時消失","子代基因來自雙親的重新組合","子代沒有基因","環境完全決定性狀"],answer:1,explain:"有性生殖結合雙親的遺傳物質並重新組合，子代性狀多樣；無性生殖子代則幾乎與親代相同。"},
+    {unit:"自然－元素與週期表",scope:"元素與週期表",diff:"中等",q:"關於元素週期表，下列敘述何者正確？",options:["同族元素化學性質相似","週期表依原子質量大小排列","所有元素都是金屬","原子序等於中子數"],answer:0,explain:"週期表依原子序（質子數）排列，同族（直行）元素化學性質相似；表中也包含非金屬元素。"},
+    {unit:"自然－氧化與還原",scope:"氧化與還原",diff:"困難",q:"鐵生鏽與木材燃燒都屬於氧化反應。下列敘述何者正確？",options:["生鏽是還原反應","氧化反應一定需要氧氣參與才算","物質與氧結合或失去電子的反應可稱為氧化","氧化與還原不會同時發生"],answer:2,explain:"氧化不只指與氧結合，失去電子也屬氧化；氧化與還原必同時發生，一方被氧化、另一方被還原。"},
+    {unit:"自然－力與平衡",scope:"力與平衡",diff:"挑戰",q:"書靜置在桌面上，書受到的重力與桌面給書的正向力，下列敘述何者正確？",options:["兩者是作用力與反作用力","兩者大小相等、方向相反，作用在同一物體上而平衡","正向力大於重力，所以書不掉落","書靜止表示不受任何力"],answer:1,explain:"重力與正向力作用在同一物體（書）上而平衡；作用力與反作用力則作用在兩個不同物體上，不可混淆。靜止是合力為零，不是沒有受力。"},
+    {unit:"自然－波的性質",scope:"波的性質",diff:"普通",q:"下列關於聲音與光的敘述，何者正確？",options:["聲音傳播速度比光快","光需要介質才能傳播","聲音可以在真空中傳播","光可以在真空中傳播，聲音需要介質"],answer:3,explain:"聲波是力學波，需要介質；光是電磁波，可在真空中傳播，且速度遠大於聲速。"},
+    {unit:"自然－天氣與氣候",scope:"天氣與氣候",diff:"中等",q:"「臺北夏季高溫多雨」與「今天下午臺北下了一場雨」，分別描述的是？",options:["氣候、氣候","天氣、天氣","氣候、天氣","天氣、氣候"],answer:2,explain:"氣候是長時間的平均狀態，天氣是短時間的大氣狀況；夏季高溫多雨是氣候，今天下雨是天氣。"},
+    {unit:"自然－地球公轉與四季",scope:"地球公轉與四季",diff:"挑戰",q:"北半球有四季變化的主要原因是？",options:["地軸傾斜且地球繞太陽公轉","地球自轉速度改變","月球繞地球公轉","地球與太陽距離大幅改變"],answer:0,explain:"地軸傾斜使南北半球受太陽照射角度隨公轉而改變，形成四季；地球與太陽距離的變化不是主因（北半球夏季時地球反而接近遠日點）。"},
+    {unit:"自然－光合作用",scope:"光合作用",diff:"普通",q:"生態系中，能行光合作用製造養分的生物稱為？",options:["生產者","分解者","清除者","消費者"],answer:0,explain:"植物等生產者利用光能製造養分，是食物鏈的起點；消費者攝食其他生物，分解者分解遺體。"},
+    {unit:"自然－酸鹼中和與pH值",scope:"酸鹼中和與pH值",diff:"普通",q:"某溶液的 pH 值為 $3$，此溶液呈？",options:["中性","鹼性","無法判斷","酸性"],answer:3,explain:"pH 小於 $7$ 為酸性，等於 $7$ 為中性，大於 $7$ 為鹼性；pH $3$ 為酸性。"},
+    {unit:"自然－化學式與原子數",scope:"化學式與原子數",diff:"中等",q:"$2\\text{H}_2\\text{O}$ 中，氫原子與氧原子的總數分別是？",options:["氫 $2$ 個、氧 $1$ 個","氫 $4$ 個、氧 $2$ 個","氫 $2$ 個、氧 $2$ 個","氫 $4$ 個、氧 $1$ 個"],answer:1,explain:"係數 $2$ 表示兩個水分子：氫 $2\\times2=4$ 個、氧 $2\\times1=2$ 個。係數與下標的意義不同，不可混淆。"},
+    {unit:"自然－牛頓第二運動定律",scope:"牛頓第二運動定律",diff:"中等",q:"質量 $2\\ \\text{kg}$ 的物體受合力 $10\\ \\text{N}$，其加速度是？",options:["$20\\ \\text{m/s}^2$","$0.2\\ \\text{m/s}^2$","$5\\ \\text{m/s}^2$","$12\\ \\text{m/s}^2$"],answer:2,explain:"$F=ma$，$a=F/m=10/2=5\\ \\text{m/s}^2$。"},
+    {unit:"自然－浮力與密度",scope:"浮力與密度",diff:"困難",q:"同體積的木塊與鐵塊放入水中，木塊浮在水面、鐵塊沉入水底。下列敘述何者正確？",options:["浮力只與物體重量有關","鐵塊不受浮力","兩者受到的浮力都等於排開水的重量","木塊密度比水大"],answer:2,explain:"浮力等於排開液體的重量，沉入水中的鐵塊同樣受浮力；木塊密度小於水而浮起，鐵塊密度大於水而下沉。"},
+    {unit:"自然－熱的傳播",scope:"熱的傳播",diff:"普通",q:"用金屬湯匙攪拌熱湯，湯匙柄變熱，主要是經由何種方式傳熱？",options:["對流","傳導","蒸發","輻射"],answer:1,explain:"熱沿金屬湯匙由熱端傳到冷端，屬傳導；對流發生在流體中，輻射不需介質。"},
+    {unit:"自然－月相變化",scope:"月相變化",diff:"中等",q:"農曆十五左右看到滿月，此時太陽、地球、月球的位置關係大致是？",options:["太陽在地球與月球之間","三者位置與月相無關","月球在太陽與地球之間","地球在太陽與月球之間"],answer:3,explain:"滿月時地球位於太陽與月球之間，月球被照亮的一面完全朝向地球；月球在中間時則是朔（新月）。"},
+    {unit:"自然－遺傳與基因型",scope:"遺傳與基因型",diff:"困難",q:"基因型 $Aa$ 與 $Aa$ 交配，子代出現隱性性狀（$aa$）的機率是？",options:["$1/4$","$1/2$","$3/4$","$0$"],answer:0,explain:"子代基因型 $AA:Aa:aa=1:2:1$，隱性性狀 $aa$ 占 $1/4$；$3/4$ 是顯性性狀的比例，勿混淆。"},
+    {unit:"自然－細胞構造",scope:"細胞構造",diff:"普通",q:"細胞中負責產生能量、被稱為「能量工廠」的構造是？",options:["細胞核","粒線體","葉綠體","液胞"],answer:1,explain:"粒線體進行呼吸作用產生能量；細胞核含遺傳物質，葉綠體行光合作用（植物細胞）。"},
+  ]},
+  writing:{name:"寫作測驗",minutes:50,questions:[],writingTitle:"訂正之後，我看見的自己",writingPrompt:"請寫出一次訂正錯題、面對錯誤或發現自己觀念盲點的具體經驗：當時錯在哪裡、你如何弄懂觀念之間的區別、以及之後你打算怎麼做。"}
+};
+
+// 各科 1–4 冊出題範圍清單（覆蓋統計用）：已考範圍以頁面內所有版本題目計算，未考範圍由此清單扣除。
+const SCOPE_CATALOG={
+  chinese:["語意理解","文言文","修辭","字形","主旨推論","字音","句意理解","語序","閱讀推論","成語","成語運用","標點符號","詞語選用","古詩詞賞析","白話文閱讀理解","書信與應用文","造字法則","詞性辨識","文學常識"],
+  english:["現在簡單式","生活字彙","告示閱讀","過去進行式","人物特質推論","形容詞比較級","地點介系詞","情態助動詞","天氣閱讀","反義詞","現在完成式","被動語態","借還字彙","條件句","關係代名詞","形容詞最高級","建議句","時間介系詞","健康生活推論","動詞過去式","不可數名詞數量詞","讓步連接詞","購物對話","現在進行式","未來式","疑問詞","祈使句","所有格","頻率副詞","there is/are 句型"],
+  math:["一元一次方程式","二元一次聯立方程式","座標與距離","等差數列","一元二次方程式","整數運算","比例","畢氏定理","一次函數","平方根","分數運算","指數運算","一元一次不等式","乘法公式","因式分解","三角形內角","平行四邊形","機率","平均數","中位數","圓周長","比例尺","絕對值","根式運算","科學記號","多項式運算","二元一次方程式圖形","等比數列","全等三角形","三角形外角定理","圓的性質","統計圖表"],
+  social:["臺灣氣候與季風","臺灣史－日治時期","公民基本權利","河流地形作用","地方自治與選舉","臺灣史－清領時期","臺灣地形與河川","消費者保護","中國史－民國建立","臺灣地形與山脈","臺灣史－荷鄭時期","民法與成年年齡","需求法則","臺灣人口與都市","選舉原則","中國地理－河川","中國史－秦漢","五權憲法與政府組織","臺灣地質與板塊","機會成本","契約與法律行為","世界地理","中國地理－氣候與地形","世界史－近代","刑法與少年事件","供給法則","市場與價格","臺灣原住民族史"],
+  science:["光合作用","密度","酸鹼中和與pH值","平均速度","遺傳與基因型","化學式與原子數","摩擦力","生態系與食物鏈","地球自轉與晝夜","細胞構造","消化系統","牛頓第二運動定律","歐姆定律與電路","酸鹼指示劑","熱的傳播","平面鏡成像","聲音的傳播","月相變化","地震規模與震度","質量守恆定律","浮力與密度","細胞核與遺傳物質","呼吸與循環系統","神經與內分泌系統","生殖與遺傳","元素與週期表","氧化與還原","力與平衡","波的性質","天氣與氣候","地球公轉與四季"]
+};
+// 題目多版本封存：最新版在最前面，預設載入最新版，可切換舊版重作。
+// 每週更新時在陣列最前面加入新版（如 v2），並只保留最近 8 版（超過時移除最舊版）。
+const EXAM_VERSIONS=[
+  {id:"v2",date:"2026-12-20",papers:PAPERS_V2},
+  {id:"v1",date:"2026-12-19",papers:PAPERS_V1}
+].slice(0,8);
+const LATEST_VERSION=EXAM_VERSIONS[0];
+const EXAM_VERSION=LATEST_VERSION.id+"（"+LATEST_VERSION.date+"）";
+function versionMeta(id){return EXAM_VERSIONS.find(v=>v.id===id)||LATEST_VERSION;}
+function versionLabel(id,date){const m=EXAM_VERSIONS.find(v=>v.id===id);return id?(id+"（"+(date||(m?m.date:""))+"）"):"舊版（未標記版本）";}
+function papersForVersion(id){return versionMeta(id).papers;}
+function scopeOf(q){return q.scope||String(q.unit||"未標註範圍").split("－").pop();}
+const ERROR_TYPES=["觀念不懂","公式忘記","題意看錯","計算粗心"];
+const SHEET_URL="https://docs.google.com/spreadsheets/d/1RpLYXtzynnAt9IwtE6mLv7bOyx_FVNeJRztpBkD71oQ/edit?usp=sharing";
+
+let state = loadState();
+let selectedVersion = EXAM_VERSIONS.some(v=>v.id===state.selectedVersion)?state.selectedVersion:LATEST_VERSION.id;
+let vs = ensureVersionState(state,selectedVersion);
+let currentSubject = vs.currentSubject || "chinese";
+let currentIndex = vs.currentIndex || 0;
+let timer = null;
+saveState(); // 寫回版本遷移結果，避免重新整理重複封存
+
+function defaultVersionState(){return {currentSubject:"chinese",currentIndex:0,activeSubject:null,answers:{},submitted:{},startedAt:{},elapsed:{},writing:"",writingSavedAt:"",writingReportedKey:""};}
+function defaultState(){const versions={};versions[LATEST_VERSION.id]=defaultVersionState();return {selectedVersion:LATEST_VERSION.id,latestSeenVersion:LATEST_VERSION.id,versions,history:[],sheetRows:[],wrongDetails:[],filledSubmissions:{},archived:[],versionNotice:null,copiedAwaitingConfirm:[]};}
+function ensureVersionState(s,id){if(!s.versions||typeof s.versions!=="object")s.versions={};if(!s.versions[id])s.versions[id]=defaultVersionState();const v=Object.assign(defaultVersionState(),s.versions[id]);s.versions[id]=v;return v;}
+function newRowId(){return Date.now()+"-"+Math.random().toString(36).slice(2,8);}
+function inferVersionId(label){
+  if(!label)return null;
+  const byId=EXAM_VERSIONS.find(v=>v.id===label||label.indexOf(v.id+"（")===0);
+  if(byId)return byId.id;
+  const byDate=EXAM_VERSIONS.find(v=>v.date===label);
+  return byDate?byDate.id:null;
+}
+function ensureRow13(r){
+  // 回報列固定 13 欄：原 11 欄後加 L 考卷版本、M 錯題範圍。舊 11 欄列補齊再輸出。
+  if(!Array.isArray(r.cells))r.cells=[];
+  if(r.cells.length<13){
+    const note=String(r.cells[10]||"");
+    const scopeMatch=note.match(/錯題範圍：([^；]+)/);
+    const versionFromNote=(note.match(/版本\s*(v\d+)/)||[])[1];
+    while(r.cells.length<11)r.cells.push("");
+    r.cells[11]=r.versionId||versionFromNote||inferVersionId(r.version)||"未標記";
+    r.cells[12]=scopeMatch?scopeMatch[1]:"無";
+  }
+  return r;
+}
+function normalizeSheetRows(rows,fallbackLabel){
+  return (Array.isArray(rows)?rows:[]).map(r=>{
+    if(Array.isArray(r))return ensureRow13({id:newRowId(),version:fallbackLabel,versionId:inferVersionId(fallbackLabel),reported:false,copiedAt:"",reportedAt:"",cells:r.slice()});
+    const label=r.version||fallbackLabel;
+    return ensureRow13({id:r.id||newRowId(),version:label,versionId:r.versionId||inferVersionId(label),reported:!!r.reported,copiedAt:r.copiedAt||"",reportedAt:r.reportedAt||"",cells:Array.isArray(r.cells)?r.cells.slice():[]});
+  });
+}
+function enrichSnapshotScopes(r){
+  // 舊快照沒有 scope 欄位時，若題目與 v1 相同位置單元一致，補上 v1 的範圍標註。
+  if(!Array.isArray(r.snapshot)||!PAPERS_V1[r.subjectKey])return;
+  r.snapshot.forEach((q,i)=>{const ref=PAPERS_V1[r.subjectKey].questions[i];if(!q.scope&&ref&&ref.unit===q.unit)q.scope=ref.scope;});
+}
+function loadState(){
+  let raw;try{raw=JSON.parse(localStorage.getItem("capExamV1")||"null");}catch(e){raw=null;}
+  if(!raw||typeof raw!=="object")return defaultState();
+  const s=Object.assign(defaultState(),raw);
+  s.archived=Array.isArray(raw.archived)?raw.archived:[];
+  s.filledSubmissions=raw.filledSubmissions&&typeof raw.filledSubmissions==="object"?raw.filledSubmissions:{};
+  s.wrongDetails=Array.isArray(raw.wrongDetails)?raw.wrongDetails:[];
+  if(raw.versions&&typeof raw.versions==="object"){
+    // 新格式：每版進度獨立保存，預設載入最新版，可切換舊版重作。
+    s.versions=raw.versions;
+    EXAM_VERSIONS.forEach(v=>ensureVersionState(s,v.id));
+    const fallback=versionLabel(raw.selectedVersion||LATEST_VERSION.id);
+    s.sheetRows=normalizeSheetRows(raw.sheetRows,fallback);
+    s.history=(Array.isArray(raw.history)?raw.history:[]).map(r=>{const rec=Object.assign({},r);rec.versionId=rec.versionId||inferVersionId(rec.version);rec.version=rec.version||versionLabel(rec.versionId);enrichSnapshotScopes(rec);return rec;});
+    if(raw.selectedVersion&&!EXAM_VERSIONS.some(v=>v.id===raw.selectedVersion)){
+      // 所選舊版已移出頁面（只保留最近 8 版）：封存其進度，回到最新版。
+      const gone=raw.versions[raw.selectedVersion];
+      if(gone)s.archived.unshift({version:raw.selectedVersion,archivedAt:new Date().toISOString(),activeSubject:gone.activeSubject,answers:gone.answers,submitted:gone.submitted,startedAt:gone.startedAt,elapsed:gone.elapsed,writing:gone.writing});
+      delete s.versions[raw.selectedVersion];
+      s.selectedVersion=LATEST_VERSION.id;
+      s.versionNotice={from:raw.selectedVersion,to:EXAM_VERSION,at:new Date().toISOString(),dismissed:false,evicted:true};
+    }
+    if(raw.latestSeenVersion&&raw.latestSeenVersion!==LATEST_VERSION.id){
+      // 有新版題目：預設切到最新版，舊版進度保留在該版本，可切換回去。
+      s.selectedVersion=LATEST_VERSION.id;
+      s.versionNotice={from:versionLabel(raw.latestSeenVersion),to:EXAM_VERSION,at:new Date().toISOString(),dismissed:false};
+    }
+    s.latestSeenVersion=LATEST_VERSION.id;
+  }else{
+    // 舊格式遷移：version 為日期字串（如 2026-12-19）或未標記。
+    const oldVersion=raw.version||null;
+    const oldLabel=oldVersion||"舊版（未標記版本）";
+    const oldId=inferVersionId(oldVersion);
+    s.sheetRows=normalizeSheetRows(raw.sheetRows,oldLabel);
+    s.history=(Array.isArray(raw.history)?raw.history:[]).map(r=>{const rec=Object.assign({version:oldLabel},r);rec.versionId=rec.versionId||inferVersionId(rec.version);enrichSnapshotScopes(rec);return rec;});
+    const legacyProgress={currentSubject:raw.currentSubject||"chinese",currentIndex:raw.currentIndex||0,activeSubject:raw.activeSubject||null,answers:raw.answers||{},submitted:raw.submitted||{},startedAt:raw.startedAt||{},elapsed:raw.elapsed||{},writing:raw.writing||"",writingSavedAt:raw.writingSavedAt||"",writingReportedKey:raw.writingReportedKey||""};
+    if(oldId===LATEST_VERSION.id){
+      // 與目前最新版同一版題目（僅新增版本號與範圍標註）：進度直接沿用，不封存。
+      s.versions={};s.versions[LATEST_VERSION.id]=legacyProgress;
+      s.history.forEach(r=>{if(!r.versionId){r.versionId=LATEST_VERSION.id;r.version=EXAM_VERSION;}});
+      s.sheetRows.forEach(r=>{if(!r.versionId){r.versionId=LATEST_VERSION.id;r.version=EXAM_VERSION;}});
+    }else{
+      const hasAnswers=Object.values(legacyProgress.answers).some(a=>a&&Object.keys(a).length);
+      const hasProgress=!!(legacyProgress.activeSubject||hasAnswers||Object.keys(legacyProgress.submitted).length||legacyProgress.writing||Object.keys(legacyProgress.startedAt).length);
+      if(!oldVersion){
+        s.history.forEach(r=>{
+          if(!r.snapshot&&PAPERS_V1[r.subjectKey]&&legacyProgress.submitted[r.subjectKey]===r.id){
+            r.snapshot=JSON.parse(JSON.stringify(PAPERS_V1[r.subjectKey].questions));
+            r.answersSnapshot=Object.assign({},legacyProgress.answers[r.subjectKey]||{});
+          }
+        });
+      }
+      if(hasProgress||oldVersion){
+        s.archived.unshift({version:oldLabel,archivedAt:new Date().toISOString(),activeSubject:legacyProgress.activeSubject,answers:legacyProgress.answers,submitted:legacyProgress.submitted,startedAt:legacyProgress.startedAt,elapsed:legacyProgress.elapsed,writing:legacyProgress.writing});
+        s.versionNotice={from:oldLabel,to:EXAM_VERSION,at:new Date().toISOString(),dismissed:false};
+      }
+      s.versions={};s.versions[LATEST_VERSION.id]=defaultVersionState();
+    }
+    s.selectedVersion=LATEST_VERSION.id;
+    s.latestSeenVersion=LATEST_VERSION.id;
+    delete s.version;delete s.currentSubject;delete s.currentIndex;delete s.activeSubject;
+    delete s.answers;delete s.submitted;delete s.startedAt;delete s.elapsed;
+    delete s.writing;delete s.writingSavedAt;delete s.writingReportedKey;
+  }
+  s.copiedAwaitingConfirm=Array.isArray(raw.copiedAwaitingConfirm)?raw.copiedAwaitingConfirm.filter(id=>s.sheetRows.some(r=>r.id===id&&!r.reported)):[];
+  // 作答中的版本若已交卷則解除鎖定；計時接續先前用時（上限 3 小時），不因離開頁面而暴增。
+  Object.values(s.versions).forEach(v=>{
+    if(v.activeSubject&&v.submitted&&v.submitted[v.activeSubject])v.activeSubject=null;
+    if(v.activeSubject){
+      const prev=Math.min(v.elapsed[v.activeSubject]||0,3*3600);
+      v.elapsed[v.activeSubject]=prev;
+      v.startedAt[v.activeSubject]=Date.now()-prev*1000;
+      v.currentSubject=v.activeSubject;
+    }
+  });
+  return s;
+}
+function pendingRows(){return state.sheetRows.filter(r=>!r.reported);}
+function rowStatus(r){return r.reported?"已回報":(state.copiedAwaitingConfirm.includes(r.id)?"已複製，待確認貼上":"待回報");}
+function dismissVersionNotice(){if(state.versionNotice)state.versionNotice.dismissed=true;saveState();renderVersionNotice();}
+function renderVersionNotice(){
+  const el=document.getElementById("versionNotice");if(!el)return;
+  const n=state.versionNotice;
+  if(!n||n.dismissed){el.style.display="none";el.innerHTML="";return;}
+  const pending=pendingRows().length;
+  el.style.display="block";
+  el.innerHTML=(n.evicted
+    ?`題目版本 ${esc(n.from)} 已移出頁面（只保留最近 8 版），其作答進度已封存，現在顯示最新版 ${esc(n.to)}。`
+    :`題目已更新（${esc(n.from)} → 最新版 ${esc(n.to)}）：新版各科回到開始畫面，舊版作答進度保留在該版本，可用上方「題目版本」切換回去繼續或重作，不會套用到新題目。`)
+    +`歷次紀錄已保留${pending?`，另有 ${pending} 列尚未回報，請按下方「回報結果」複製貼到試算表`:""}。<button class="btn" onclick="dismissVersionNotice()">知道了</button>`;
+}
+function renderVersionBar(){
+  const sel=document.getElementById("versionSelect");if(!sel)return;
+  sel.innerHTML=EXAM_VERSIONS.map(v=>`<option value="${v.id}" ${v.id===selectedVersion?"selected":""}>${v.id}（${v.date}）${v.id===LATEST_VERSION.id?"・最新版":""}</option>`).join("");
+  sel.disabled=!!vs.activeSubject;
+  const note=document.getElementById("versionNote");
+  note.textContent=vs.activeSubject?"作答中不可切換版本，交卷後才可切換。":(selectedVersion===LATEST_VERSION.id?`目前為最新版 ${EXAM_VERSION}，共保留 ${EXAM_VERSIONS.length} 版。`:`目前檢視舊版 ${versionLabel(selectedVersion)}，可重作複習；最新版為 ${EXAM_VERSION}。`);
+}
+function switchVersion(id){
+  if(id===selectedVersion)return;
+  if(vs.activeSubject){showModal("作答中不可切換版本",`${papersForVersion(selectedVersion)[vs.activeSubject].name}尚未交卷，請先交卷後再切換題目版本。`,[{label:"知道了",cls:"btn-primary",action:"closeModal()"}]);renderVersionBar();return;}
+  vs.currentSubject=currentSubject;vs.currentIndex=currentIndex;
+  selectedVersion=id;state.selectedVersion=id;
+  vs=ensureVersionState(state,id);
+  if(vs.activeSubject){
+    const prev=Math.min(vs.elapsed[vs.activeSubject]||0,3*3600);
+    vs.elapsed[vs.activeSubject]=prev;vs.startedAt[vs.activeSubject]=Date.now()-prev*1000;
+    vs.currentSubject=vs.activeSubject;
+  }
+  currentSubject=vs.currentSubject||"chinese";currentIndex=vs.currentIndex||0;
+  saveState();renderAll();
+}
+function renderReportStatus(){
+  const el=document.getElementById("reportStatus");if(!el)return;
+  const pending=pendingRows(),awaiting=state.copiedAwaitingConfirm.length;
+  el.textContent=!state.sheetRows.length?"":awaiting?`提醒：有 ${awaiting} 列已複製但尚未確認貼上，已保留為待回報；貼到試算表後請按「我已貼上，標記已回報」，避免重複貼上。`:pending.length?`待回報：${pending.length} 列（回報時只複製未回報列）。`:"全部回報列皆已標記已回報，不會重複複製。";
+  const btn=document.getElementById("confirmReportedBtn");
+  if(btn)btn.style.display=awaiting?"":"none";
+}
+function saveState(){vs.currentSubject=currentSubject;vs.currentIndex=currentIndex;state.selectedVersion=selectedVersion;try{localStorage.setItem("capExamV1",JSON.stringify(state));}catch(e){}}
+function paper(){return papersForVersion(selectedVersion)[currentSubject];}
+function answers(){if(!vs.answers[currentSubject])vs.answers[currentSubject]={};return vs.answers[currentSubject];}
+function typeset(){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise().catch(()=>{});}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function isActive(){return vs.activeSubject===currentSubject;}
+function hasProgress(k){return k==="writing"?!!vs.writing:!!(vs.answers[k]&&Object.keys(vs.answers[k]).length);}
+function renderTabs(){
+  const locked=!!vs.activeSubject;
+  document.getElementById("subjectTabs").innerHTML=Object.keys(papersForVersion(selectedVersion)).map(k=>
+    `<button class="tab ${k===currentSubject?"active":""}" ${locked&&k!==vs.activeSubject?"disabled":""} onclick="switchSubject('${k}')">${papersForVersion(selectedVersion)[k].name}</button>`).join("");
+  const note=document.getElementById("lockNote");
+  note.style.display=locked?"block":"none";
+  note.textContent=locked?`作答中：${papersForVersion(selectedVersion)[vs.activeSubject].name}尚未交卷，交卷前不可切換科目與題目版本，也不可重作本科。`:"";
+}
+function switchSubject(k){
+  if(vs.activeSubject&&k!==vs.activeSubject){showModal("作答中不可切換科目",`${papersForVersion(selectedVersion)[vs.activeSubject].name}尚未交卷，請先完成並交卷後再切換科目。`,[{label:"知道了",cls:"btn-primary",action:"closeModal()"}]);return;}
+  currentSubject=k;currentIndex=0;saveState();renderAll();
+}
+function startExam(){
+  if(vs.activeSubject&&vs.activeSubject!==currentSubject)return;
+  if(vs.submitted[currentSubject])return;
+  const prev=hasProgress(currentSubject)?Math.min(vs.elapsed[currentSubject]||0,3*3600):0;
+  vs.activeSubject=currentSubject;
+  vs.elapsed[currentSubject]=prev;
+  vs.startedAt[currentSubject]=Date.now()-prev*1000;
+  saveState();renderAll();
+}
+function updateTimerText(){
+  const el=document.getElementById("timerText");
+  if(isActive()&&vs.startedAt[currentSubject]){
+    vs.elapsed[currentSubject]=Math.max(0,Math.floor((Date.now()-vs.startedAt[currentSubject])/1000));
+    const sec=vs.elapsed[currentSubject];
+    el.textContent=`已用時間 ${Math.floor(sec/60)} 分 ${sec%60} 秒（建議 ${paper().minutes} 分鐘）`;
+  }else if(vs.submitted[currentSubject]){
+    el.textContent=`本科已交卷（用時約 ${Math.max(1,Math.round((vs.elapsed[currentSubject]||0)/60))} 分鐘）`;
+  }else{
+    el.textContent=`尚未開始計時（建議 ${paper().minutes} 分鐘）`;
+  }
+}
+function startTimer(){clearInterval(timer);updateTimerText();timer=setInterval(updateTimerText,1000);}
+function updateControls(){
+  const active=isActive(),submitted=!!vs.submitted[currentSubject];
+  document.getElementById("prevBtn").disabled=currentSubject==="writing"||(!active&&!submitted);
+  document.getElementById("nextBtn").disabled=currentSubject==="writing"||(!active&&!submitted);
+  document.getElementById("submitBtn").disabled=!active;
+  document.getElementById("resetBtn").disabled=active;
+  document.getElementById("resetBtn").title=active?"作答中不可重作，請先交卷":"";
+}
+
+function renderStartScreen(area){
+  const p=paper(),resume=hasProgress(currentSubject);
+  const desc=(currentSubject==="writing"?`寫作測驗（建議 ${p.minutes} 分鐘）`:`${p.name}（共 ${p.questions.length} 題，建議 ${p.minutes} 分鐘）`)+`｜題目版本 ${versionLabel(selectedVersion)}${selectedVersion!==LATEST_VERSION.id?"（舊版重作）":""}`;
+  const done=currentSubject==="writing"?0:Object.keys(answers()).length;
+  area.innerHTML=`<div class="startBox"><h2 class="text-2xl font-bold">${desc}</h2>
+    <p class="mt-4">按下「${resume?"繼續作答":"開始作答"}」後才會顯示題目，並開始計時。</p>
+    <p class="warn">作答期間不可切換科目，請交卷後再選擇其他科目。</p>
+    ${resume?`<p>${currentSubject==="writing"?"已有儲存的作文內容，按下後繼續作答，計時接續先前用時。":`已有作答紀錄（已作答 ${done}／${p.questions.length} 題），按下後繼續作答，計時接續先前用時。`}</p>`:""}
+    <button class="btn btn-primary btn-start" onclick="startExam()">${resume?"繼續作答":"開始作答"}</button></div>`;
+  document.getElementById("questionGrid").innerHTML="<p>按下開始作答後，這裡會顯示題目跳轉。</p>";
+  document.getElementById("progressText").textContent=resume&&currentSubject!=="writing"?`學習進度：${p.name} 已作答 ${done}／${p.questions.length} 題（尚未開始計時）`:"學習進度：尚未開始作答";
+  document.getElementById("progressBar").style.width=(resume&&currentSubject!=="writing"&&p.questions.length?done/p.questions.length*100:0)+"%";
+  updateControls();typeset();
+}
+function renderExam(){
+  const area=document.getElementById("examArea");
+  if(!isActive()&&!vs.submitted[currentSubject]){renderStartScreen(area);return;}
+  if(currentSubject==="writing"){
+    area.innerHTML=`<h2 class="text-2xl font-bold">寫作測驗（建議 $50$ 分鐘）</h2>
+      <p>題目：「${esc(paper().writingTitle||"倒數五天，我想補上的那一課")}」。${esc(paper().writingPrompt||"請寫出一個具體經驗、學到的事，以及接下來怎麼做。")}</p>
+      <textarea id="writingText" placeholder="在此作答，系統不會自動評分。">${esc(vs.writing)}</textarea>
+      <p id="writingCount"></p>
+      <div class="flex flex-wrap gap-2"><button class="btn btn-primary" onclick="saveWriting()">儲存作文</button>
+      <button class="btn" onclick="showModal('寫作檢核','<ul><li>是否有具體經驗？</li><li>是否寫出學到的事？</li><li>是否提出接下來的做法？</li><li>段落是否清楚？</li></ul>',[{label:'知道了',action:'closeModal()'}])">寫作檢核</button></div>`;
+    const ta=document.getElementById("writingText");
+    const update=()=>document.getElementById("writingCount").textContent=`目前字數：${ta.value.replace(/\s/g,"").length} 字`;
+    ta.addEventListener("input",update);update();
+    document.getElementById("questionGrid").innerHTML="<p>寫作測驗無題目跳轉。</p>";
+    document.getElementById("progressText").textContent="學習進度：寫作測驗";
+    document.getElementById("progressBar").style.width=vs.writing?"100%":"0%";
+    updateControls();typeset();return;
+  }
+  const qs=paper().questions, q=qs[currentIndex], a=answers();
+  area.innerHTML=`<h2 class="text-2xl font-bold">${paper().name}（共 ${qs.length} 題，建議 ${paper().minutes} 分鐘）｜${versionLabel(selectedVersion)}</h2>
+    <p class="font-bold mt-4">第 ${currentIndex+1} 題</p>
+    <div class="text-lg my-3">${q.q}</div>
+    ${q.image?`<img src="${q.image}" alt="直角三角形幾何圖形" style="max-width:360px;width:100%">`:""}
+    ${q.options.map((op,i)=>`<button class="option ${a[currentIndex]===i?"selected":""}" onclick="selectOption(${i})">${"ABCD"[i]}. ${op}</button>`).join("")}
+    ${vs.submitted[currentSubject]?'<p class="warn">本科已交卷，請至下方解析區查看結果；重作本科可重新作答。</p>':""}`;
+  renderGrid();updateProgress();updateControls();typeset();
+}
+function selectOption(i){if(!isActive())return;answers()[currentIndex]=i;saveState();renderExam();}
+function moveQuestion(d){if(currentSubject==="writing"||(!isActive()&&!vs.submitted[currentSubject]))return;currentIndex=Math.min(paper().questions.length-1,Math.max(0,currentIndex+d));saveState();renderExam();}
+function jumpQuestion(i){if(!isActive()&&!vs.submitted[currentSubject])return;currentIndex=i;saveState();renderExam();}
+function renderGrid(){
+  if(currentSubject==="writing")return;
+  const a=answers();
+  document.getElementById("questionGrid").innerHTML=paper().questions.map((_,i)=>
+    `<button class="gridbtn ${a[i]!==undefined?"answered":""} ${i===currentIndex?"current":""}" onclick="jumpQuestion(${i})" aria-label="第 ${i+1} 題${a[i]===undefined?"，未作答":"，已作答"}">${i+1}</button>`).join("");
+}
+function updateProgress(){
+  if(currentSubject==="writing")return;
+  const total=paper().questions.length,done=Object.keys(answers()).length;
+  document.getElementById("progressText").textContent=`學習進度：${paper().name} 已作答 ${done}／${total} 題`;
+  document.getElementById("progressBar").style.width=(total?done/total*100:0)+"%";
+}
+function showModal(title,body,actions){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalBody").innerHTML=body;
+  document.getElementById("modalActions").innerHTML=actions.map(x=>`<button class="btn ${x.cls||""}" onclick="${x.action}">${x.label}</button>`).join("");
+  document.getElementById("modal").classList.add("show");typeset();
+}
+function closeModal(){document.getElementById("modal").classList.remove("show");}
+function confirmSubmit(){
+  if(!isActive()){showModal("尚未開始作答","請先按「開始作答」，顯示題目並開始計時後再交卷。",[{label:"知道了",cls:"btn-primary",action:"closeModal()"}]);return;}
+  if(currentSubject==="writing"){
+    const ta=document.getElementById("writingText");if(ta){vs.writing=ta.value;vs.writingSavedAt=new Date().toISOString();}
+    updateTimerText();vs.activeSubject=null;
+    const words=vs.writing.replace(/\s/g,"").length;
+    const reportKey=words+"|"+vs.writing.length+"|"+vs.writing.slice(0,40)+"|"+vs.writing.slice(-40);
+    if(words>0&&vs.writingReportedKey!==reportKey){
+      const minutes=Math.max(1,Math.round((vs.elapsed.writing||60)/60));
+      state.sheetRows.unshift({id:newRowId(),version:versionLabel(selectedVersion),versionId:selectedVersion,reported:false,copiedAt:"",reportedAt:"",cells:[new Date().toLocaleString("zh-TW",{hour12:false}),"寫作測驗",
+        "寫作測驗－"+(paper().writingTitle||"倒數五天，我想補上的那一課"),minutes,0,0,0,0,1,"",
+        `寫作完成（共 ${words} 字）；版本 ${selectedVersion}；不自動評分`,selectedVersion,"無"]});
+      vs.writingReportedKey=reportKey;
+    }
+    saveState();renderAll();
+    showModal("寫作已交卷",`作文已保存在本機（共 ${words} 字），計時已停止，現在可以切換科目。回報列備註已標示「寫作完成（共 ${words} 字）」，按下方「回報結果」即可複製貼到試算表。寫作測驗不自動評分，請依檢核表自行檢查。`,[{label:"知道了",cls:"btn-primary",action:"closeModal()"}]);return;}
+  if(vs.submitted[currentSubject]){showModal("已交卷","本科已交卷，請查看下方解析。",[{label:"知道了",cls:"btn-primary",action:"closeModal()"}]);return;}
+  const a=answers(),missing=paper().questions.map((_,i)=>i).filter(i=>a[i]===undefined);
+  if(missing.length){
+    showModal("未作答警告",`<p class="warn">紅色警告：第 ${missing.map(i=>i+1).join("、")} 題尚未作答。交卷後未作答題目將以答錯計算。</p>`,
+      [{label:"返回作答",cls:"btn-primary",action:"closeModal()"},
+       {label:"仍要交卷",cls:"btn-red",action:"closeModal();submitExam()"}]);
+  }else{
+    showModal("確認交卷","全部題目已作答。交卷後才會公布答案與解析，確定交卷嗎？",
+      [{label:"返回檢查",action:"closeModal()"},{label:"確定交卷",cls:"btn-primary",action:"closeModal();submitExam()"}]);
+  }
+}
+function submitExam(){
+  const qs=paper().questions,a=answers();
+  let correct=0;const wrong=[];
+  qs.forEach((q,i)=>{if(a[i]===q.answer)correct++;else wrong.push(i);});
+  updateTimerText();const minutes=Math.max(1,Math.round((vs.elapsed[currentSubject]||60)/60));
+  const record={id:Date.now()+"-"+currentSubject,time:new Date().toISOString(),subject:paper().name,subjectKey:currentSubject,total:qs.length,correct,wrong:wrong.map(i=>i+1),minutes,version:versionLabel(selectedVersion),versionId:selectedVersion,versionDate:versionMeta(selectedVersion).date,answersSnapshot:Object.assign({},a),snapshot:JSON.parse(JSON.stringify(qs))};
+  vs.submitted[currentSubject]=record.id;vs.activeSubject=null;state.history.unshift(record);saveState();renderAll();renderResult(record);
+  showModal("交卷完成",`你很努力，完成了！${paper().name}答對 ${correct}／${qs.length} 題。請看解析，選好錯誤類型後回填統計表。`,[{label:"看解析",cls:"btn-primary",action:"closeModal()"}]);
+}
+function renderResult(record){
+  const area=document.getElementById("resultArea");area.style.display="block";
+  const qs=record.snapshot||papersForVersion(record.versionId)[record.subjectKey].questions;
+  const a=record.answersSnapshot||{};
+  area.innerHTML=`<h2 class="text-2xl font-bold">${record.subject}解析：答對 ${record.correct}／${record.total} 題</h2>
+    <p>題目版本：${esc(record.version||versionLabel(record.versionId))}${record.versionId&&record.versionId!==LATEST_VERSION.id?"（舊版紀錄，解析與回填依當時題目快照，不會配到新題）":""}</p>
+    <p>錯題請選擇錯誤類型與自評掌握度，再按下方按鈕回填統計表。</p>
+    <p>本卷難易度分布：${["普通","中等","困難","挑戰"].map(d=>d+" "+qs.filter(q=>q.diff===d).length+" 題").join("、")}${qs.some(q=>!q.diff)?"（舊版題目未標註難易度）":""}</p>`+
+    qs.map((q,i)=>{
+      const ok=a[i]===q.answer;
+      return `<div class="reviewItem"><p class="font-bold">第 ${i+1} 題｜${esc(q.unit)}｜${ok?"答對":"答錯"}<span class="scopeTag">範圍：${esc(scopeOf(q))}</span><span class="diffTag">難易度：${esc(q.diff||"未標註")}</span></p>
+      <div>${q.q}</div>${q.image?`<img src="${q.image}" alt="直角三角形幾何圖形" style="max-width:360px;width:100%">`:""}
+      ${q.options.map((op,j)=>`<div class="option ${j===q.answer?"correct":(a[i]===j?"wrong":"")}">${"ABCD"[j]}. ${op}</div>`).join("")}
+      <p>正確答案：${"ABCD"[q.answer]}。解析：${q.explain}</p>
+      ${ok?"":`<label>錯誤類型 <select id="err-${i}">${ERROR_TYPES.map(t=>`<option>${t}</option>`).join("")}</select></label>
+      <label> 自評掌握度 <select id="mastery-${i}"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>`}
+      </div>`;}).join("")+
+    `<button class="btn btn-green" id="fillBtn" onclick="fillStats('${record.id}')" ${state.filledSubmissions[record.id]?"disabled":""}>${state.filledSubmissions[record.id]?"已回填統計表":"將錯題回填統計表"}</button>`;
+  typeset();
+}
+function fillStats(recordId){
+  const record=state.history.find(r=>r.id===recordId);if(!record||state.filledSubmissions[recordId])return;
+  const qs=record.snapshot||papersForVersion(record.versionId)[record.subjectKey].questions,a=record.answersSnapshot||{};
+  const counts={"觀念不懂":0,"公式忘記":0,"題意看錯":0,"計算粗心":0,"無錯題/純讀書":0};
+  const wrongScopes=[],notes=[];let masterySum=0,masteryCount=0;
+  qs.forEach((q,i)=>{if(a[i]!==q.answer){
+    const type=document.getElementById("err-"+i)?.value||"觀念不懂";
+    const mastery=Number(document.getElementById("mastery-"+i)?.value||3);
+    counts[type]++;wrongScopes.push(scopeOf(q));notes.push(`第${i+1}題(${type})`);
+    masterySum+=mastery;masteryCount++;
+    state.wrongDetails.unshift({time:record.time,subject:record.subject,unit:q.unit,scope:scopeOf(q),question:i+1,errorType:type,mastery,version:record.version||versionLabel(record.versionId),versionId:record.versionId||null});
+  }});
+  if(masteryCount===0)counts["無錯題/純讀書"]=1;
+  const score=record.total?Math.round(record.correct/record.total*100):0;
+  const scopeCounts={};wrongScopes.forEach(sc=>scopeCounts[sc]=(scopeCounts[sc]||0)+1);
+  const scopeText=Object.entries(scopeCounts).sort((x,y)=>y[1]-x[1]).map(([sc,n])=>`${sc}x${n}`).join("、");
+  const note=`得分 ${score} 分（答對 ${record.correct}/${record.total} 題）；版本 ${record.versionId||"未標記"}；錯題範圍：${scopeText||"無"}；`+(notes.length?`錯題：${notes.join("、")}`:"無錯題，全對");
+  const row=[new Date(record.time).toLocaleString("zh-TW",{hour12:false}),record.subject,
+    wrongScopes.length?[...new Set(wrongScopes)].join("、"):record.subject+"全對複習",
+    record.minutes,counts["觀念不懂"],counts["公式忘記"],counts["題意看錯"],counts["計算粗心"],counts["無錯題/純讀書"],
+    masteryCount?Math.round(masterySum/masteryCount):5,
+    note,record.versionId||"未標記",scopeText||"無"];
+  state.sheetRows.unshift({id:newRowId(),version:record.version||versionLabel(record.versionId),versionId:record.versionId||null,reported:false,copiedAt:"",reportedAt:"",cells:row});state.filledSubmissions[recordId]=true;
+  saveState();renderStats();renderResult(record);
+  showModal("回填完成","錯題統計已回填到本頁統計表。接著按「複製並開啟試算表」，把複製的內容貼到老師試算表的第一個空白列即可完成回報。",[{label:"複製並開啟試算表",cls:"btn-green",action:"closeModal();copyAndOpenSheet()"},{label:"稍後再回報",action:"closeModal()"}]);
+}
+
+function sheetRowsText(rows){return (rows||pendingRows()).map(r=>ensureRow13(r).cells.join("\t")).join("\n");}
+async function copySheetText(rows){
+  try{await navigator.clipboard.writeText(sheetRowsText(rows));return true;}
+  catch(e){return false;}
+}
+function markCopied(rows){
+  const now=new Date().toISOString();
+  rows.forEach(r=>{r.copiedAt=now;if(!state.copiedAwaitingConfirm.includes(r.id))state.copiedAwaitingConfirm.push(r.id);});
+  saveState();renderReportStatus();renderStats();
+}
+function confirmReported(){
+  if(!state.copiedAwaitingConfirm.length){showModal("無待確認列","目前沒有已複製待確認的回報列。",[{label:"知道了",cls:"btn-primary",action:"closeModal()"}]);return;}
+  const now=new Date().toISOString();let n=0;
+  state.sheetRows.forEach(r=>{if(state.copiedAwaitingConfirm.includes(r.id)&&!r.reported){r.reported=true;r.reportedAt=now;n++;}});
+  state.copiedAwaitingConfirm=[];
+  saveState();renderReportStatus();renderStats();
+  showModal("已標記已回報",`已將 ${n} 列標記為已回報，之後回報不會再複製這些列，避免跨週重複貼上。`,[{label:"知道了",cls:"btn-primary",action:"closeModal()"}]);
+}
+async function copyAndOpenSheet(){
+  const rows=pendingRows();
+  if(!rows.length){showModal(state.sheetRows.length?"全部已回報":"尚無資料",state.sheetRows.length?"所有回報列皆已標記已回報，不會重複複製。完成新的一科並回填後，才會產生新的待回報列。":"尚無可回報的試算表列，請先完成一科、交卷並回填錯題統計。",[{label:"知道了",cls:"btn-primary",action:"closeModal()"}]);return;}
+  const win=window.open(SHEET_URL,"_blank","noopener");
+  const ok=await copySheetText(rows);
+  markCopied(rows);
+  if(ok){
+    showModal("已複製未回報列，請貼到試算表",`已複製 ${rows.length} 列未回報資料${win?"，試算表已在新分頁開啟":""}。請在試算表中點第一個空白列的第一格，按貼上（Ctrl＋V，手機長按選「貼上」）。貼好後請按「我已貼上，標記已回報」；未確認前這些列會保留為待回報並提示，不會遺失。${win?"":`<br><a href="${SHEET_URL}" target="_blank" rel="noopener">點此開啟試算表</a>`}`,
+      [{label:"我已貼上，標記已回報",cls:"btn-green",action:"closeModal();confirmReported()"},
+       {label:"尚未貼上，稍後再回報",action:"closeModal()"}]);
+  }else{
+    showModal("請手動複製後貼上",`<p>無法自動複製，請全選下方未回報列複製，再貼到<a href="${SHEET_URL}" target="_blank" rel="noopener">老師的試算表</a>第一個空白列。貼好後請按「我已貼上，標記已回報」；未確認前會保留待回報。</p><textarea readonly>${esc(sheetRowsText(rows))}</textarea>`,
+      [{label:"我已貼上，標記已回報",cls:"btn-green",action:"closeModal();confirmReported()"},
+       {label:"尚未貼上，稍後再回報",action:"closeModal()"}]);
+  }
+}
+function renderStats(){
+  const area=document.getElementById("statsArea");
+  if(!state.history.length&&!state.sheetRows.length){area.textContent="尚無已回填的錯題統計。完成一科並交卷後，請在解析區選擇錯誤類型，再按「回填統計表」。";renderReportStatus();renderHistory();renderCoverage();return;}
+  const bySubject={};
+  state.history.forEach(r=>{bySubject[r.subject]=bySubject[r.subject]||{total:0,correct:0,minutes:0};bySubject[r.subject].total+=r.total;bySubject[r.subject].correct+=r.correct;bySubject[r.subject].minutes+=r.minutes;});
+  const errCounts={};state.wrongDetails.forEach(w=>errCounts[w.errorType]=(errCounts[w.errorType]||0)+1);
+  const topErr=Object.entries(errCounts).sort((a,b)=>b[1]-a[1])[0];
+  const byScope={};
+  state.history.forEach(r=>{
+    const qs=r.snapshot||papersForVersion(r.versionId)[r.subjectKey]?.questions||[];
+    const a=r.answersSnapshot||{};
+    qs.forEach((q,i)=>{const key=r.subject+"｜"+scopeOf(q);byScope[key]=byScope[key]||{subject:r.subject,scope:scopeOf(q),total:0,wrong:0};byScope[key].total++;if(a[i]!==q.answer)byScope[key].wrong++;});
+  });
+  const scopeRows=Object.values(byScope).sort((x,y)=>(y.wrong/y.total-x.wrong/x.total)||(y.wrong-x.wrong));
+  area.innerHTML=`<table><tr class="thead"><th>科目</th><th>作答題數</th><th>答對</th><th>答錯</th><th>正確率</th><th>投入分鐘</th></tr>
+    ${Object.entries(bySubject).map(([s,v])=>`<tr><td data-label="科目">${s}</td><td data-label="作答題數">${v.total}</td><td data-label="答對">${v.correct}</td><td data-label="答錯">${v.total-v.correct}</td><td data-label="正確率">${Math.round(v.correct/v.total*100)}%</td><td data-label="投入分鐘">${v.minutes}</td></tr>`).join("")}</table>
+    <p>最高頻錯誤類型：${topErr?`${topErr[0]}（${topErr[1]} 題）`:"尚無錯題"}</p>
+    <h3 class="font-bold mt-4">錯題依範圍彙整</h3>
+    ${scopeRows.length?`<table><tr class="thead"><th>科目</th><th>出題範圍</th><th>作答題數</th><th>錯題數</th><th>錯誤率</th></tr>
+    ${scopeRows.map(v=>`<tr><td data-label="科目">${esc(v.subject)}</td><td data-label="出題範圍">${esc(v.scope)}</td><td data-label="作答題數">${v.total}</td><td data-label="錯題數">${v.wrong}</td><td data-label="錯誤率">${Math.round(v.wrong/v.total*100)}%</td></tr>`).join("")}</table>`:"<p>尚無作答紀錄。</p>"}
+    <h3 class="font-bold mt-4">試算表回填列</h3>
+    <table><tr class="thead"><th>時間戳記</th><th>科目</th><th>單元名稱</th><th>分鐘</th><th>觀念不懂</th><th>公式忘記</th><th>題意看錯</th><th>計算粗心</th><th>無錯題</th><th>掌握度</th><th>備註</th><th>考卷版本</th><th>錯題範圍</th><th>回報狀態</th></tr>
+    ${state.sheetRows.map(r=>`<tr>${ensureRow13(r).cells.map((c,ci)=>`<td data-label="${["時間戳記","科目","單元名稱","分鐘","觀念不懂","公式忘記","題意看錯","計算粗心","無錯題","掌握度","備註","考卷版本","錯題範圍"][ci]}">${esc(c)}</td>`).join("")}<td data-label="回報狀態">${rowStatus(r)}</td></tr>`).join("")}</table>`;
+  renderReportStatus();
+  renderHistory();
+  renderCoverage();
+}
+function renderCoverage(){
+  const el=document.getElementById("coverageArea");if(!el)return;
+  const diffRows=Object.keys(SCOPE_CATALOG).map(k=>{
+    const qs=LATEST_VERSION.papers[k]?.questions||[];
+    const counts=["普通","中等","困難","挑戰"].map(d=>qs.filter(q=>q.diff===d).length);
+    return `<tr><td data-label="科目">${esc(LATEST_VERSION.papers[k].name)}</td><td data-label="普通">${counts[0]} 題</td><td data-label="中等">${counts[1]} 題</td><td data-label="困難">${counts[2]} 題</td><td data-label="挑戰">${counts[3]} 題</td><td data-label="合計">${qs.length} 題</td></tr>`;
+  }).join("");
+  const diffTable=`<h3 class="font-bold mt-4">最新版 ${EXAM_VERSION} 難易度分布</h3><table><tr class="thead"><th>科目</th><th>普通（20%）</th><th>中等（50%）</th><th>困難（20%）</th><th>挑戰（10%）</th><th>合計</th></tr>${diffRows}</table>`;
+  el.innerHTML=diffTable+Object.keys(SCOPE_CATALOG).map(k=>{
+    const tested={};
+    EXAM_VERSIONS.forEach(v=>{(v.papers[k]?.questions||[]).forEach(q=>{const sc=scopeOf(q);tested[sc]=(tested[sc]||0)+1;});});
+    const catalog=SCOPE_CATALOG[k];
+    const extra=Object.keys(tested).filter(sc=>!catalog.includes(sc));
+    const all=[...catalog,...extra];
+    const done=all.filter(sc=>tested[sc]),miss=all.filter(sc=>!tested[sc]);
+    return `<h3 class="font-bold mt-4">${esc(LATEST_VERSION.papers[k].name)}：已考 ${done.length}／${all.length} 個範圍，尚未考 ${miss.length} 個</h3>
+      <p>${done.map(sc=>`<span class="scopeChip">${esc(sc)}（${tested[sc]} 題）</span>`).join("")||"尚無"}</p>
+      <p>${miss.map(sc=>`<span class="scopeChip miss">${esc(sc)}</span>`).join("")||"全部範圍都已考過"}</p>`;
+  }).join("");
+}
+function renderHistory(){
+  const archivedNote=state.archived.length?`<p>已封存舊版作答進度 ${state.archived.length} 筆（${state.archived.map(x=>esc(x.version)).join("、")}），封存進度不會套用到目前題目（最新版 ${EXAM_VERSION}）。</p>`:"";
+  document.getElementById("historyArea").innerHTML=(state.history.length?
+    `<table><tr class="thead"><th>時間</th><th>科目</th><th>答對</th><th>錯題</th><th>分鐘</th><th>題目版本</th><th>回填狀態</th></tr>
+     ${state.history.map(r=>`<tr><td data-label="時間">${new Date(r.time).toLocaleString("zh-TW",{hour12:false})}</td><td data-label="科目">${r.subject}</td><td data-label="答對">${r.correct}／${r.total}</td><td data-label="錯題">${r.wrong.join("、")||"無"}</td><td data-label="分鐘">${r.minutes}</td><td data-label="題目版本">${esc(r.version||versionLabel(r.versionId))}</td><td data-label="回填狀態">${state.filledSubmissions[r.id]?"已回填":`<button class="btn" onclick="renderResultById('${r.id}')">待回填，查看解析</button>`}</td></tr>`).join("")}</table>`
+    :"尚無紀錄。")+archivedNote;
+}
+function renderResultById(id){const r=state.history.find(x=>x.id===id);if(r){renderResult(r);document.getElementById("resultArea").scrollIntoView({behavior:"smooth"});}}
+function saveWriting(){const ta=document.getElementById("writingText");if(ta){vs.writing=ta.value;vs.writingSavedAt=new Date().toISOString();saveState();renderExam();}}
+function resetSubject(){
+  showModal("重作本科","確定清除本科目前作答，回到開始作答畫面並將計時歸零嗎？歷次紀錄與統計表不會被刪除。",
+    [{label:"取消",action:"closeModal()"},{label:"確定重作",cls:"btn-red",action:"closeModal();doReset()"}]);
+}
+function doReset(){vs.answers[currentSubject]={};delete vs.submitted[currentSubject];delete vs.startedAt[currentSubject];vs.elapsed[currentSubject]=0;if(vs.activeSubject===currentSubject)vs.activeSubject=null;if(currentSubject==="writing"){vs.writing="";vs.writingSavedAt="";vs.writingReportedKey="";}currentIndex=0;document.getElementById("resultArea").style.display="none";saveState();renderAll();}
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+function exportJSON(){download("會考錯題統計.json",JSON.stringify({latestVersion:EXAM_VERSION,selectedVersion,versionsInPage:EXAM_VERSIONS.map(v=>({id:v.id,date:v.date})),versionProgress:state.versions,history:state.history,sheetRows:state.sheetRows,wrongDetails:state.wrongDetails,archived:state.archived},null,2),"application/json");}
+function xmlEsc(s){return esc(s);}
+function exportXML(){
+  const rows=state.sheetRows.map(row=>{const r=ensureRow13(row).cells;return `  <record version="${xmlEsc(row.version)}" reported="${row.reported}"><time>${xmlEsc(r[0])}</time><subject>${xmlEsc(r[1])}</subject><unit>${xmlEsc(r[2])}</unit><minutes>${r[3]}</minutes><concept>${r[4]}</concept><formula>${r[5]}</formula><reading>${r[6]}</reading><careless>${r[7]}</careless><noError>${r[8]}</noError><mastery>${r[9]}</mastery><note>${xmlEsc(r[10])}</note><examVersion>${xmlEsc(r[11]||"")}</examVersion><wrongScopes>${xmlEsc(r[12]||"無")}</wrongScopes></record>`;}).join("\n");
+  download("會考錯題統計.xml",`<?xml version="1.0" encoding="UTF-8"?>\n<examStats>\n${rows}\n</examStats>`,"application/xml");
+}
+function downloadCSV(){
+  const head=["時間戳記","科目","單元名稱","今日讀書分鐘數","錯誤類型 [觀念不懂]","錯誤類型 [公式忘記]","錯誤類型 [題意看錯]","錯誤類型 [計算粗心]","錯誤類型 [無錯題 / 純讀書]","自評掌握度","卡關題目備註","考卷版本","錯題範圍"];
+  const csv=[head,...state.sheetRows.map(r=>ensureRow13(r).cells)].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  download("會考每日學習紀錄回填.csv","\ufeff"+csv,"text/csv;charset=utf-8");
+}
+async function copySheetRows(){
+  const rows=pendingRows();
+  if(!rows.length){showModal("尚無未回報列","尚無未回報的試算表列；已回報列不會重複複製。",[{label:"知道了",cls:"btn-primary",action:"closeModal()"}]);return;}
+  const ok=await copySheetText(rows);markCopied(rows);
+  if(ok){showModal("複製完成",`已複製 ${rows.length} 列未回報資料，請貼到<a href="${SHEET_URL}" target="_blank" rel="noopener">老師的試算表</a>第一個空白列，貼好後按「我已貼上，標記已回報」。`,[{label:"我已貼上，標記已回報",cls:"btn-green",action:"closeModal();confirmReported()"},{label:"尚未貼上",action:"closeModal()"}]);}
+  else{showModal("請手動複製",`<textarea readonly>${esc(sheetRowsText(rows))}</textarea>`,[{label:"我已貼上，標記已回報",cls:"btn-green",action:"closeModal();confirmReported()"},{label:"尚未貼上",action:"closeModal()"}]);}
+}
+function exportPDF(){showModal("匯出 PDF","<ul><li>電腦：按 Ctrl＋P（Mac 按 Command＋P），目的地選擇「另存為 PDF」。</li><li>手機：點瀏覽器選單的「分享」或「列印」，再選擇「儲存為 PDF」。</li><li>本頁已設定列印版面，按鈕與操作區不會印出。</li></ul>",[{label:"知道了",cls:"btn-primary",action:"closeModal()"}]);}
+function clearAllData(){
+  showModal("清除本機紀錄","確定清除本機作答、歷次紀錄、統計表嗎？此動作無法復原。",
+    [{label:"取消",action:"closeModal()"},{label:"確定清除",cls:"btn-red",action:"closeModal();clearData()"}]);
+}
+function clearData(){try{localStorage.removeItem("capExamV1");}catch(e){}state=defaultState();selectedVersion=LATEST_VERSION.id;vs=ensureVersionState(state,selectedVersion);currentSubject="chinese";currentIndex=0;saveState();document.getElementById("resultArea").style.display="none";renderAll();}
+function renderAll(){renderVersionNotice();renderVersionBar();renderTabs();renderExam();renderStats();updateWeeklyCountdown();startTimer();const rec=state.history.find(r=>r.id===vs.submitted[currentSubject]);if(rec)renderResult(rec);else document.getElementById("resultArea").style.display="none";}
+// 每週更新倒數：下一個週日 20:00（Asia/Taipei），不受瀏覽器本地時區影響；到零後自動切到下一個週日。
+function taipeiParts(date){
+  const parts={};
+  new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",year:"numeric",month:"numeric",day:"numeric",weekday:"short",hour:"numeric",minute:"numeric",second:"numeric",hourCycle:"h23"})
+    .formatToParts(date).forEach(p=>{parts[p.type]=p.value;});
+  return parts;
+}
+function nextWeeklyUpdate(now){
+  const p=taipeiParts(now);
+  const weekday=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday);
+  const daysUntilSunday=(7-weekday)%7;
+  // 臺北時間週日 20:00 = UTC 12:00（Asia/Taipei 為 UTC+8，無日光節約時間）
+  let target=Date.UTC(+p.year,+p.month-1,+p.day+daysUntilSunday,12,0,0);
+  if(target<=now.getTime())target+=7*24*60*60*1000;
+  return target;
+}
+function updateWeeklyCountdown(){
+  const el=document.getElementById("weeklyCountdown");if(!el)return;
+  const now=new Date(),target=nextWeeklyUpdate(now);
+  const tp=taipeiParts(new Date(target));
+  const weekdayChar="日一二三四五六"[["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(tp.weekday)];
+  let remain=Math.max(0,Math.floor((target-now.getTime())/1000));
+  const days=Math.floor(remain/86400);remain%=86400;
+  const hours=Math.floor(remain/3600);remain%=3600;
+  const mins=Math.floor(remain/60),secs=remain%60;
+  const remainText=(days>0?`${days} 天 `:"")+(days>0||hours>0?`${hours} 小時 `:"")+`${mins} 分 ${secs} 秒`;
+  el.textContent=`最新版 ${EXAM_VERSION}｜目前檢視 ${versionLabel(selectedVersion)}｜每週日 20:00 檢查更新，本週有學習紀錄時更新題目｜下次檢查：${tp.month}/${tp.day}（${weekdayChar}）20:00，還剩 ${remainText}`;
+}
+updateWeeklyCountdown();
+setInterval(updateWeeklyCountdown,1000);
+renderAll();
+</script>
+</body>
+</html>
